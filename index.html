@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unibox Map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --bg:#0f1117; --painel:#1a1d27; --borda:#2c3142; --texto:#e8eaf2; --suave:#9aa1b5; --acento:#7c5cff; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #barra { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; display: flex; gap: 10px;
+    align-items: center; padding: 10px 14px; background: var(--painel); border-bottom: 1px solid var(--borda); flex-wrap: wrap; }
+  #barra strong { font-size: 16px; letter-spacing: .3px; }
+  select, input, button { background: var(--bg); color: var(--texto); border: 1px solid var(--borda);
+    border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--acento); }
+  button.ativo { background: var(--acento); border-color: var(--acento); }
+  #buscaBox { position: relative; flex: 1; min-width: 200px; max-width: 420px; }
+  #busca { width: 100%; }
+  #resultados { display: none; position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px;
+    background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; overflow: hidden; }
+  .item { padding: 9px 12px; cursor: pointer; border-bottom: 1px solid var(--borda); }
+  .item:last-child { border-bottom: 0; }
+  .item:hover { background: var(--bg); }
+  .item b { display: block; font-size: 14px; }
+  .item span { font-size: 12px; color: var(--suave); }
+  #mapa { position: fixed; top: 58px; bottom: 0; left: 0; right: 0; background: #05060a; }
+  #mapa.coord { cursor: crosshair; }
+  .leaflet-container { background: #05060a; font-family: inherit; }
+
+  .pin span { display: flex; align-items: center; justify-content: center; color: #fff; font: 700 10px system-ui, sans-serif; width: 18px; height: 18px; border-radius: 50%; background: var(--c, var(--acento));
+    border: 3px solid #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c, var(--acento)) 45%, transparent), 0 2px 8px rgba(0,0,0,.6); }
+  .pin:hover span { transform: scale(1.2); }
+
+  .leaflet-popup-content-wrapper { background: var(--painel); color: var(--texto); border-radius: 12px; }
+  .leaflet-popup-tip { background: var(--painel); }
+  .pn { font-weight: 700; font-size: 15px; }
+  .pj { color: var(--suave); margin: 2px 0 10px; font-size: 13px; }
+  .pb { display: flex; gap: 6px; }
+  .pb button { flex: 1; padding: 6px 8px; font-size: 13px; }
+  .pb .c { background: var(--acento); border-color: var(--acento); }
+  .lista { max-height: 260px; overflow-y: auto; margin-top: 8px; padding-right: 4px; }
+  .jogo { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--borda); }
+  .jogo img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; flex: none; background: var(--bg); }
+  .jn { flex: 1; font-size: 13px; line-height: 1.25; }
+  .jn small { display: block; color: var(--suave); font-size: 11px; margin-top: 2px; }
+  .jogo .pb { flex: none; display: flex; gap: 4px; }
+  .jogo .pb button { flex: none; padding: 5px 8px; font-size: 12px; }
+  #resultados { max-height: 60vh; overflow-y: auto; }
+  .chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 13px; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .chip.off { opacity: .4; }
+  #legenda { display: flex; gap: 6px; }
+  .tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; margin-left: 8px; color: #fff; vertical-align: middle; }
+  .cd { font-size: 12px; max-width: 260px; word-break: break-all; }
+
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 2000;
+    background: var(--acento); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; text-align: center; }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="barra">
+  <strong>🌌 Unibox Map</strong>
+  <select id="seletorMapa" title="Escolher mapa"></select>
+  <div id="buscaBox">
+    <input id="busca" type="search" placeholder="Pesquisar (ex: gotham, batman, cs2)…" autocomplete="off">
+    <div id="resultados"></div>
+  </div>
+  <div id="legenda" title="Clique para mostrar/ocultar uma categoria"></div>
+  <button id="btnSemente" style="display:none" title="Sortear outro mapa de fantasia">🎲 Novo mapa</button>
+  <button id="btnCarregar" title="Carregar uma imagem de mapa que você salvou">📂 Carregar mapa</button>
+  <button id="btnOriginal" style="display:none" title="Voltar ao mapa original (gerado ou do link)">↩ Original</button>
+  <input id="arquivo" type="file" accept="image/*" style="display:none">
+  <button id="btnSalvar" title="Baixar a imagem do mapa atual">💾 Salvar mapa</button>
+  <button id="btnCoord" title="Clique no mapa para copiar as coordenadas">📍 Modo coordenadas</button>
+</div>
+
+<div id="mapa"></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="pins.js"></script>
+<script>
+(function () {
+  const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const $ = id => document.getElementById(id);
+  const CAT = (typeof CATEGORIAS !== "undefined") ? CATEGORIAS : { pc: { nome: "Jogos no PC", cor: "#7c5cff" } };
+  const catDe = p => (CAT[p.cat] ? p.cat : "pc");
+  const visiveis = new Set(Object.keys(CAT));
+
+  const map = L.map("mapa", { crs: L.CRS.Simple, minZoom: -6, maxZoom: 5, zoomSnap: 0.25,
+    zoomControl: true, attributionControl: false });
+  const marcadores = L.layerGroup().addTo(map);
+  const marcadorPorPin = new Map();
+  let srcAtual = null, camada = null, mapaAtual = null, tamanho = [0, 0], modoCoord = false;
+
+  // ---------- utilidades ----------
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 2600);
+  }
+  function copiar(texto, msg) {
+    const ok = () => toast(msg || "Link copiado!");
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(texto).then(ok).catch(() => fallback());
+    } else fallback();
+    function fallback() {
+      const t = document.createElement("textarea"); t.value = texto;
+      document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); ok();
+    }
+  }
+  function abrir(link) {
+    if (/^https?:/i.test(link)) window.open(link, "_blank", "noopener");
+    else location.href = link; // steam:// e outros protocolos
+  }
+
+  // ---------- mapas ----------
+  function carregarMapaBase(id, custom) {
+    return new Promise(resolve => {
+      if (id === mapaAtual) return resolve();
+      const def = MAPAS[id];
+      if (!def) { toast("Mapa não encontrado: " + id); return resolve(); }
+      const fonte = custom || def.imagem;
+      const aplicar = (src, w, h) => {
+        const bounds = [[0, 0], [h, w]];
+        if (camada) map.removeLayer(camada);
+        camada = L.imageOverlay(src, bounds).addTo(map);
+        map.setMaxBounds(L.latLngBounds(bounds).pad(0.5));
+        map.fitBounds(bounds);
+        srcAtual = src; tamanho = [w, h]; mapaAtual = id; $("seletorMapa").value = id;
+        $("btnSemente").style.display = (def.gerar && !fonte) ? "" : "none";
+        $("btnOriginal").style.display = custom ? "" : "none";
+        desenharPins(); resolve();
+      };
+      const provisorio = aviso => {
+        if (aviso) toast(aviso);
+        aplicar(def.gerar ? gerado(id, def) : placeholder(def.nome), 2000, 1000);
+      };
+      if (!fonte) return provisorio(def.gerar ? "" : "“" + def.nome + "” ainda sem imagem: usando mapa provisório. Cole o link em pins.js.");
+      const img = new Image();
+      img.onload = () => aplicar(fonte, img.naturalWidth, img.naturalHeight);
+      img.onerror = () => provisorio(custom ? "Não consegui abrir o arquivo de mapa salvo. Mostrando o mapa original." : "Não carreguei a imagem de “" + def.nome + "”. Confira o link em pins.js." + (def.gerar ? " Usei o mapa gerado." : ""));
+      img.src = fonte;
+    });
+  }
+
+  // ---------- mapa salvo neste navegador (IndexedDB) ----------
+  function bd() {
+    return new Promise((ok, no) => {
+      const r = indexedDB.open("unibox-map", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("mapas");
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    });
+  }
+  async function lerMapaSalvo(id) {
+    try {
+      const db = await bd();
+      return await new Promise(ok => { const q = db.transaction("mapas").objectStore("mapas").get(id); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); });
+    } catch (e) { return null; }
+  }
+  async function gravarMapaSalvo(id, blob) { // blob = null apaga
+    try {
+      const db = await bd();
+      await new Promise((ok, no) => {
+        const tx = db.transaction("mapas", "readwrite"), st = tx.objectStore("mapas");
+        if (blob) st.put(blob, id); else st.delete(id);
+        tx.oncomplete = ok; tx.onerror = () => no(tx.error);
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+  // usa o mapa carregado do arquivo (se houver) no lugar do original
+  function carregarMapa(id) {
+    if (id === mapaAtual) return Promise.resolve();
+    return lerMapaSalvo(id).then(blob => carregarMapaBase(id, blob ? URL.createObjectURL(blob) : null));
+  }
+
+  // Mapa provisório (grade escura com o nome), usado quando não há imagem
+  function placeholder(nome) {
+    const c = document.createElement("canvas"); c.width = 2000; c.height = 1000;
+    const g = c.getContext("2d");
+    g.fillStyle = "#0b0e1a"; g.fillRect(0, 0, 2000, 1000);
+    g.strokeStyle = "#1f2540"; g.lineWidth = 2;
+    for (let x = 0; x <= 2000; x += 100) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 1000); g.stroke(); }
+    for (let y = 0; y <= 1000; y += 100) { g.beginPath(); g.moveTo(0, y); g.lineTo(2000, y); g.stroke(); }
+    g.fillStyle = "#3a4270"; g.font = "bold 64px system-ui, sans-serif"; g.textAlign = "center";
+    g.fillText(nome, 1000, 500);
+    g.font = "32px system-ui, sans-serif";
+    g.fillText("(mapa provisório: cole o link da imagem em pins.js)", 1000, 560);
+    return c.toDataURL("image/png");
+  }
+
+  // ---------- gerador de mapa de fantasia (sem imagem, sem internet) ----------
+  function prng(semente) {
+    let h = 2166136261;
+    for (const ch of String(semente)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return () => {
+      h += 0x6D2B79F5; let t = h;
+      t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // ruído em camadas (várias oitavas): grandes formas + detalhes pequenos
+  function criarRuido(r, oitavas, base) {
+    const tabs = [];
+    for (let o = 0; o < oitavas; o++) {
+      const n = base << o, nx = n * 2, ny = n, t = new Float32Array((nx + 2) * (ny + 2));
+      for (let i = 0; i < t.length; i++) t[i] = r();
+      tabs.push({ nx, ny, t });
+    }
+    const suave = k => k * k * (3 - 2 * k);
+    return (u, v) => {
+      let soma = 0, amp = 1, tot = 0;
+      for (const { nx, ny, t } of tabs) {
+        const x = u * nx, y = v * ny, xi = Math.floor(x), yi = Math.floor(y), w = nx + 2;
+        const fx = suave(x - xi), fy = suave(y - yi);
+        const a = t[yi * w + xi], b = t[yi * w + xi + 1], c = t[(yi + 1) * w + xi], d = t[(yi + 1) * w + xi + 1];
+        soma += amp * ((a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy);
+        tot += amp; amp *= 0.5;
+      }
+      return soma / tot;
+    };
+  }
+  // altura (e), umidade (m) e nível do mar (sea) para uma semente
+  function terreno(semente, W, H) {
+    const r = prng(semente), alt = criarRuido(r, 6, 3), umi = criarRuido(r, 4, 3);
+    const e = new Float32Array(W * H), m = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = x / (W - 1), v = y / (H - 1), i = y * W + x;
+      // a terra diminui perto das bordas do mapa, para parecer um mundo
+      const borda = Math.min(1, 0.65 + 0.35 * Math.min(Math.min(u, 1 - u) * 6, Math.min(v, 1 - v) * 7));
+      e[i] = alt(u, v) * borda; m[i] = umi(u, v);
+    }
+    const ord = Float32Array.from(e).sort();
+    return { W, H, e, m, sea: ord[Math.floor(ord.length * 0.58)], max: ord[ord.length - 1] };
+  }
+  // 0 = mar, >0 = quão alto é a terra (0..1)
+  function alturaEm(t, i) { return t.e[i] < t.sea ? 0 : Math.max(0.0001, (t.e[i] - t.sea) / (t.max - t.sea)); }
+
+  function pintarTerreno(t) {
+    const { W, H, e, m, sea } = t;
+    const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    const pq = document.createElement("canvas"); pq.width = W; pq.height = H;
+    const cx = pq.getContext("2d"), img = cx.createImageData(W, H), d = img.data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, temp = 1 - Math.abs(y / (H - 1) - 0.5) * 2, hn = alturaEm(t, i);
+      let c;
+      if (!hn) {
+        c = mix([74, 156, 190], [16, 40, 92], Math.min(1, (sea - e[i]) / 0.16)); // raso → fundo
+        if (temp < 0.08) c = mix(c, [225, 238, 246], 0.75);                      // gelo polar
+      } else {
+        const tt = temp - hn * 0.35;
+        if (tt < 0.12) c = [242, 246, 250];                                       // neve
+        else if (hn > 0.72) c = hn > 0.86 ? [235, 238, 242] : [128, 122, 118];    // montanha
+        else if (hn < 0.04) c = [224, 208, 152];                                  // praia
+        else if (tt > 0.62 && m[i] < 0.45) c = [218, 194, 124];                   // deserto
+        else if (m[i] > 0.55) c = [52, 112, 62];                                  // floresta
+        else if (hn > 0.5) c = [138, 132, 92];                                    // colinas
+        else c = [112, 162, 82];                                                  // campo
+        // sombra de relevo (luz vinda do noroeste)
+        const dx = e[y * W + Math.min(x + 1, W - 1)] - e[y * W + Math.max(x - 1, 0)];
+        const dy = e[Math.min(y + 1, H - 1) * W + x] - e[Math.max(y - 1, 0) * W + x];
+        const s = Math.max(0.75, Math.min(1.25, 1 + (dx + dy) * 25));
+        c = [c[0] * s, c[1] * s, c[2] * s];
+      }
+      const k = i * 4; d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255;
+    }
+    cx.putImageData(img, 0, 0);
+    const g = document.createElement("canvas"); g.width = 2000; g.height = 1000;
+    const gx = g.getContext("2d"); gx.imageSmoothingEnabled = true; gx.imageSmoothingQuality = "high";
+    gx.drawImage(pq, 0, 0, 2000, 1000);
+    return g.toDataURL("image/jpeg", 0.9);
+  }
+  const sementes = {}; // semente escolhida com o botão 🎲 (vale só até recarregar a página)
+  function lerSementes() { try { return JSON.parse(localStorage.getItem("unibox.sementes") || "{}"); } catch (e) { return {}; } }
+  function gravarSemente(id, s, base) {
+    try { const o = lerSementes(); o[id] = { s: String(s), base: String(base) }; localStorage.setItem("unibox.sementes", JSON.stringify(o)); return true; }
+    catch (e) { return false; }
+  }
+  function gerado(id, def) {
+    const salvo = lerSementes()[id];  // vale só se a semente do pins.js não mudou desde que foi salva
+    const s = sementes[id] != null ? sementes[id]
+      : (salvo && salvo.base === String(def.semente) ? salvo.s : (def.semente != null ? def.semente : id));
+    return pintarTerreno(terreno(s, 1000, 500));
+  }
+
+  // ---------- pins ----------
+  const icone = (n, cor, dx) => L.divIcon({ className: "pin", html: '<span style="--c:' + cor + '">' + (n > 1 ? n : "") + "</span>",
+    iconSize: [24, 24], iconAnchor: [12 - dx, 12], popupAnchor: [dx, -12] });
+
+  // Um marcador por lugar; o popup lista todos os jogos daquele lugar
+  function popup(g) {
+    const d = document.createElement("div");
+    const t = document.createElement("div"); t.className = "pn"; t.textContent = g.nome;
+    if (Object.keys(CAT).length > 1) { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = CAT[g.cat].nome; tg.style.background = CAT[g.cat].cor; t.appendChild(tg); }
+    d.appendChild(t);
+    const lista = document.createElement("div"); lista.className = "lista"; d.appendChild(lista);
+    g.pins.forEach(p => {
+      const r = document.createElement("div"); r.className = "jogo";
+      if (p.capa) { const im = document.createElement("img"); im.loading = "lazy"; im.src = p.capa; im.onerror = () => im.remove(); r.appendChild(im); }
+      const tx = document.createElement("div"); tx.className = "jn"; tx.textContent = p.jogo;
+      if (p.nota) { const n = document.createElement("small"); n.textContent = p.nota; tx.appendChild(n); }
+      r.appendChild(tx);
+      const b = document.createElement("div"); b.className = "pb";
+      const c = document.createElement("button"); c.className = "c"; c.textContent = "Copiar"; c.onclick = () => copiar(p.link);
+      const o = document.createElement("button"); o.textContent = "Abrir"; o.onclick = () => abrir(p.link);
+      b.append(c, o);
+      if (p.web) { const w = document.createElement("button"); w.textContent = "Site"; w.title = "Abrir a página do jogo no navegador"; w.onclick = () => window.open(p.web, "_blank", "noopener"); b.append(w); }
+      r.appendChild(b); lista.appendChild(r);
+    });
+    return d;
+  }
+
+  function desenharPins() {
+    marcadores.clearLayers(); marcadorPorPin.clear();
+    const [w, h] = tamanho, grupos = new Map(), porLugar = new Map();
+    PINS.filter(p => p.mapa === mapaAtual && visiveis.has(catDe(p))).forEach(p => {
+      const c = catDe(p), lk = norm(p.nome), k = lk + "|" + c;
+      if (!grupos.has(k)) grupos.set(k, { nome: p.nome, cat: c, x: p.x, y: p.y, pins: [] });
+      grupos.get(k).pins.push(p);
+      if (!porLugar.has(lk)) porLugar.set(lk, new Set());
+      porLugar.get(lk).add(c);
+    });
+    grupos.forEach(g => {
+      // mesmo lugar com categorias diferentes: um pin de cada cor, lado a lado
+      const ordem = Object.keys(CAT).filter(c => porLugar.get(norm(g.nome)).has(c));
+      const dx = ordem.indexOf(g.cat) * 28;
+      const m = L.marker([h - (g.y * h) / 100, (g.x * w) / 100], { icon: icone(g.pins.length, CAT[g.cat].cor, dx), title: g.nome })
+        .addTo(marcadores).bindPopup(popup(g), { minWidth: 300, maxWidth: 380 });
+      m._info = { cor: CAT[g.cat].cor, n: g.pins.length, ordem: ordem.indexOf(g.cat) };
+      g.pins.forEach(p => marcadorPorPin.set(p, m));
+    });
+  }
+
+  function legenda() {
+    const box = $("legenda"), ks = Object.keys(CAT); box.innerHTML = "";
+    if (ks.length < 2) return;
+    ks.forEach(k => {
+      const b = document.createElement("button"); b.className = "chip" + (visiveis.has(k) ? "" : " off");
+      b.innerHTML = '<i style="background:' + CAT[k].cor + '"></i>'; b.append(CAT[k].nome);
+      b.onclick = () => { visiveis.has(k) ? visiveis.delete(k) : visiveis.add(k); legenda(); desenharPins(); };
+      box.appendChild(b);
+    });
+  }
+
+  async function irPara(p) {
+    await carregarMapa(p.mapa);
+    if (!visiveis.has(catDe(p))) { visiveis.add(catDe(p)); legenda(); desenharPins(); }
+    const m = marcadorPorPin.get(p);
+    if (!m) return;
+    map.setView(m.getLatLng(), Math.max(map.getZoom(), 0));
+    m.openPopup();
+  }
+
+  // ---------- busca ----------
+  $("busca").addEventListener("input", () => {
+    const q = norm($("busca").value.trim()), box = $("resultados");
+    box.innerHTML = "";
+    if (!q) { box.style.display = "none"; return; }
+    const achados = PINS.filter(p =>
+      norm([p.nome, p.jogo, (p.tags || []).join(" ")].join(" ")).includes(q)).slice(0, 15);
+    if (!achados.length) {
+      box.innerHTML = '<div class="item"><span>Nada encontrado</span></div>';
+    } else achados.forEach(p => {
+      const el = document.createElement("div"); el.className = "item";
+      el.innerHTML = "<b></b><span></span>";
+      el.querySelector("b").textContent = p.jogo;
+      el.querySelector("span").textContent = p.nome + (catDe(p) !== "pc" ? " · " + CAT[catDe(p)].nome : "") + " · " + (MAPAS[p.mapa] ? MAPAS[p.mapa].nome : p.mapa);
+      el.onclick = () => { box.style.display = "none"; $("busca").value = ""; irPara(p); };
+      box.appendChild(el);
+    });
+    box.style.display = "block";
+  });
+  $("busca").addEventListener("keydown", e => {
+    if (e.key === "Enter") { const primeiro = $("resultados").querySelector(".item"); if (primeiro) primeiro.click(); }
+    if (e.key === "Escape") { $("resultados").style.display = "none"; }
+  });
+  document.addEventListener("click", e => {
+    if (!$("buscaBox").contains(e.target)) $("resultados").style.display = "none";
+  });
+  // Ctrl+F abre a busca do mapa (como no Figma)
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); $("busca").focus(); $("busca").select(); }
+  });
+
+  // ---------- modo coordenadas ----------
+  $("btnCoord").onclick = () => {
+    modoCoord = !modoCoord;
+    $("btnCoord").classList.toggle("ativo", modoCoord);
+    $("mapa").classList.toggle("coord", modoCoord);
+    toast(modoCoord ? "Clique no mapa: a linha do pin é copiada automaticamente" : "Modo coordenadas desligado");
+  };
+  map.on("click", e => {
+    if (!modoCoord) return;
+    const [w, h] = tamanho;
+    const x = +((e.latlng.lng / w) * 100).toFixed(1);
+    const y = +(((h - e.latlng.lat) / h) * 100).toFixed(1);
+    if (x < 0 || x > 100 || y < 0 || y > 100) return toast("Clique dentro da imagem");
+    const linha = `{ nome: "", jogo: "", mapa: "${mapaAtual}", x: ${x}, y: ${y}, link: "", tags: [] },`;
+    copiar(linha, `Copiado: x ${x}, y ${y}. Cole em pins.js e preencha nome, jogo e link`);
+    L.popup({ closeButton: false }).setLatLng(e.latlng)
+      .setContent(`<div class="cd">x: ${x} · y: ${y}</div>`).openOn(map);
+  });
+
+  $("btnSemente").onclick = () => {
+    const s = Math.floor(Math.random() * 9000) + 1000, id = mapaAtual;
+    sementes[id] = s; const guardou = gravarSemente(id, s, MAPAS[id].semente); mapaAtual = null;
+    carregarMapa(id).then(() => toast("Semente " + s + (guardou ? " guardada neste navegador. " : ". ") +
+      'Para fixar de vez, coloque semente: "' + s + '" no pins.js'));
+  };
+
+  // ---------- salvar o mapa como imagem ----------
+  $("btnSalvar").onclick = async () => {
+    if (!srcAtual) return toast("Nenhum mapa carregado");
+    const comPins = confirm("Incluir os pins na imagem?\n\nOK = mapa com pins\nCancelar = só o mapa");
+    try {
+      const bmp = await createImageBitmap(await (await fetch(srcAtual)).blob());
+      const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height;
+      const g = c.getContext("2d"); g.drawImage(bmp, 0, 0);
+      if (comPins) {
+        const r = Math.max(8, c.width / 160);
+        marcadores.eachLayer(m => {
+          const i = m._info, p = m.getLatLng(), x = p.lng + i.ordem * r * 2.4, y = c.height - p.lat;
+          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = i.cor; g.fill();
+          g.lineWidth = r / 4; g.strokeStyle = "#fff"; g.stroke();
+          if (i.n > 1) { g.fillStyle = "#fff"; g.font = "bold " + Math.round(r * 1.1) + "px system-ui, sans-serif";
+            g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(i.n, x, y + 1); }
+        });
+      }
+      c.toBlob(blob => {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+        a.download = "unibox-" + mapaAtual + (comPins ? "-pins" : "") + ".png"; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast("Mapa salvo!");
+      }, "image/png");
+    } catch (e) {
+      window.open(srcAtual, "_blank", "noopener");
+      toast("Não consegui gerar o arquivo. Abri a imagem: botão direito → Salvar imagem como…");
+    }
+  };
+
+  $("btnCarregar").onclick = () => $("arquivo").click();
+  $("arquivo").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (!/^image\//.test(f.type)) return toast("Escolha um arquivo de imagem (PNG, JPG…)");
+    const id = mapaAtual, ok = await gravarMapaSalvo(id, f);
+    mapaAtual = null; await carregarMapaBase(id, URL.createObjectURL(f));
+    toast(ok ? "Mapa carregado e guardado neste navegador (" + MAPAS[id].nome + ")" : "Mapa carregado, mas não deu para guardar: vale só até recarregar a página");
+  };
+  $("btnOriginal").onclick = async () => {
+    const id = mapaAtual; await gravarMapaSalvo(id, null); mapaAtual = null; await carregarMapa(id); toast("Voltou ao mapa original");
+  };
+
+  // ---------- início ----------
+  const sel = $("seletorMapa");
+  Object.keys(MAPAS).forEach(id => {
+    const o = document.createElement("option"); o.value = id; o.textContent = MAPAS[id].nome; sel.appendChild(o);
+  });
+  sel.onchange = () => carregarMapa(sel.value);
+  legenda();
+  carregarMapa(Object.keys(MAPAS)[0]);
+})();
+</script>
+</body>
+</html>

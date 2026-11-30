@@ -47,7 +47,7 @@ const PINS = [
   {"nome": "Cache", "mapa": "mundi", "x": 58.5, "y": 21.7, "jogo": "Counter-Strike 2", "link": "steam://rungameid/730", "capa": "https://cdn2.steamgriddb.com/grid/0662aa1719017e0efa5fa8daf0880c6e.png", "tags": ["counter strike 2"]},
   // --- mundi: Central City ---
   {"nome": "Central City", "mapa": "mundi", "x": 23.7, "y": 28.3, "jogo": "CW flash speedster Showdown", "link": "playnite://playnite/start/74c8cfb4-ef58-474f-ac6d-b1f35989b2c9", "capa": "https://up.raindrop.io/raindrop/thumbs/174/801/661/7/1780800935202.png"},
-  {"nome": "Central City", "mapa": "mundi", "x": 23.7, "y": 28.3, "jogo": "CW flash speedster Showdown", "link": "playnite://playnite/start/74c8cfb4-ef58-474f-ac6d-b1f35989b2c9", "capa": "https://up.raindrop.io/raindrop/thumbs/174/801/661/7/1780800935202.png"},
+  {"nome": "Central City", "mapa": "mundi", "x": 23.7, "y": 28.3, "jogo": "Crisis on Earth one... ", "link": "", "capa": "https://up.raindrop.io/raindrop/thumbs/174/801/661/7/1780800935202.png"},
 
   {"nome": "Central City", "mapa": "mundi", "x": 23.7, "y": 28.3, "cat": "roblox", "jogo": "The Flash: Project Speedforce", "link": "roblox://experiences/start?placeId=4174327442", "web": "https://www.roblox.com/games/4174327442", "capa": "https://tr.rbxcdn.com/180DAY-a82be9377f5f9b1a0f4c28946dfb545c/500/280/Image/Jpeg/noFilter"},
   {"nome": "Central City", "mapa": "mundi", "x": 23.7, "y": 28.3, "cat": "roblox", "jogo": "The Flash: Earth Prime", "link": "https://www.roblox.com/share?code=55d404c69682b044aba98bd868a4e3d1&type=ExperienceDetails&stamp=1753547944415", "capa": "https://tr.rbxcdn.com/180DAY-f63a4c3b52030b47c8cac7e9cba14d7e/500/280/Image/Jpeg/noFilter"},

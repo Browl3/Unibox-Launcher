@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unibox Roster</title>
+<style>
+  :root { --bg:#0f1117; --painel:#1a1d27; --borda:#2c3142; --texto:#e8eaf2; --suave:#9aa1b5; --acento:#7c5cff; --mod:#ff5a36; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #barra { position: sticky; top: 0; z-index: 10; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 10px 14px; background: var(--painel); border-bottom: 1px solid var(--borda); }
+  #barra strong { font-size: 16px; }
+  select, input, button { background: var(--bg); color: var(--texto); border: 1px solid var(--borda);
+    border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit; }
+  select { max-width: 220px; }
+  button { cursor: pointer; } button:hover:not(:disabled) { border-color: var(--acento); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  #busca { flex: 1; min-width: 200px; max-width: 460px; }
+  label.chk { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--suave); cursor: pointer; }
+  #info { color: var(--suave); font-size: 13px; margin-left: auto; }
+  main { max-width: 920px; margin: 0 auto; padding: 16px; }
+  #aviso { display: none; background: #3a2a14; border: 1px solid #6b4a1c; color: #ffd9a0; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+  .card { background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .cab { display: flex; align-items: center; gap: 12px; }
+  .cab img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex: none; background: var(--bg); }
+  .ident { min-width: 0; }
+  .topo { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .topo h3 { margin: 0; font-size: 17px; }
+  .uni { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--borda); color: var(--suave); }
+  .alias { color: var(--suave); font-size: 12px; margin-top: 2px; }
+  .ap { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--borda); }
+  .cab + .ap { margin-top: 10px; }
+  .ap img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: var(--bg); flex: none; }
+  .ap .tx { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; }
+  .ap .tx small { display: block; color: var(--suave); font-size: 12px; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: 6px; color: #fff; background: var(--acento); vertical-align: middle; }
+  .badge.mod { background: var(--mod); }
+  .bt { display: flex; gap: 4px; flex: none; }
+  .bt button { padding: 6px 9px; font-size: 12px; }
+  .bt .c { background: var(--acento); border-color: var(--acento); }
+  #sentinela { height: 1px; }
+  #vazio { color: var(--suave); text-align: center; padding: 40px 10px; }
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--acento); color: #fff;
+    padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="barra">
+  <strong>👥 Unibox Roster</strong>
+  <input id="busca" type="search" placeholder="Pesquisar personagem (ex: kakashi, red death)…" autocomplete="off">
+  <select id="fUni" title="Universo"><option value="">Todos os universos</option></select>
+  <select id="fJogo" title="Jogo"><option value="">Todos os jogos</option></select>
+  <label class="chk"><input type="checkbox" id="fMod"> Só mods</label>
+  <button onclick="location.href='index.html'" title="Voltar ao mapa">🗺️ Mapa</button>
+  <span id="info"></span>
+</div>
+<main>
+  <div id="aviso"></div>
+  <div id="lista"></div>
+  <div id="sentinela"></div>
+</main>
+<div id="toast"></div>
+
+<script>window.ELENCO = []; window.ELENCO_TEXTO = [];</script>
+<script src="pins.js"></script>
+<script src="roster.js"></script>
+<!-- outros arquivos de dados: crie e inclua aqui (a linha some sem erro se o arquivo não existir) -->
+<script src="roster-gmod.js"></script>
+<script>
+(function () {
+  const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const flat = s => norm(s).replace(/[^a-z0-9 ]/g, "");           // "Spider-Man" -> "spiderman"
+  const $ = id => document.getElementById(id);
+
+  // ---------- lista em texto -> blocos ----------
+  function lerTexto(txt) {
+    let b = null;
+    txt.split("\n").forEach(l => {
+      l = l.trim();
+      if (!l || l.startsWith("//")) return;
+      const p = l.split("|").map(x => x.trim());
+      if (l[0] === "#") {
+        b = { jogo: p[0].replace(/^#\s*/, ""), itens: [] };
+        p.slice(1).forEach(kv => { const i = kv.indexOf("="); if (i > 0) b[kv.slice(0, i).trim()] = kv.slice(i + 1).trim(); });
+        ELENCO.push(b); return;
+      }
+      if (!b || !p[0]) return;
+      const it = { nome: p[0] };
+      if (p[1]) it.universo = p[1];
+      if (p[2]) it.alias = p[2].split(";").map(x => x.trim()).filter(Boolean);
+      if (p[3]) it.nota = p[3];
+      if (p[4]) it.icone = p[4];
+      b.itens.push(it);
+    });
+  }
+  ELENCO_TEXTO.forEach(lerTexto);
+
+  // ---------- monta o banco: jogos (links do pins.js) + personagens ----------
+  const JOGOS = new Map();
+  PINS.forEach(p => { const k = norm(p.jogo); if (!JOGOS.has(k)) JOGOS.set(k, p); });
+
+  const colator = new Intl.Collator("pt-BR");
+  const semLink = new Set(), PERS = [], porNome = new Map();
+  // acha um personagem já existente: mesmo nome (ou apelido) e universo compatível
+  function achar(nomes, uni) {
+    for (const n of nomes) {
+      const l = porNome.get(norm(n));
+      if (l) { const c = l.find(x => !uni || !x.universo || x.universo === uni); if (c) return c; }
+    }
+    return null;
+  }
+  ELENCO.forEach(b => {
+    const g = JOGOS.get(norm(b.jogo));
+    if (!g && !b.link) semLink.add(b.jogo);
+    const link = b.link || (g && g.link) || "", web = (g && g.web) || "", capa = (g && g.capa) || "";
+    (b.itens || []).forEach(it => {
+      const o = typeof it === "string" ? { nome: it } : it, uni = o.universo || b.universo || "";
+      const nomes = [o.nome].concat(o.alias || []);
+      let c = achar(nomes, uni);
+      if (!c) { c = { nome: o.nome, universo: uni, alias: [], aparicoes: [], icone: "" }; PERS.push(c); }
+      if (!c.universo && uni) c.universo = uni;
+      if (!c.icone && o.icone) c.icone = o.icone;
+      nomes.forEach(n => {
+        const k = norm(n); let l = porNome.get(k);
+        if (!l) porNome.set(k, l = []);
+        if (!l.includes(c)) l.push(c);
+        if (n !== c.nome && !c.alias.includes(n)) c.alias.push(n);
+      });
+      const tipo = o.tipo || b.tipo || "oficial", versao = o.versao || "";
+      if (c.aparicoes.some(a => a.jogo === b.jogo && a.versao === versao && a.tipo === tipo)) return; // já listado
+      c.aparicoes.push({ jogo: b.jogo, versao: versao, tipo: tipo, nota: o.nota || b.nota || "", link: link, web: web, capa: capa });
+    });
+  });
+  PERS.forEach(c => {
+    c.nn = norm(c.nome);
+    c.chave = flat([c.nome].concat(c.alias, [c.universo], c.aparicoes.map(a => a.jogo)).join(" ")).replace(/ /g, "");
+  });
+  PERS.sort((a, b) => colator.compare(a.nome, b.nome));
+  // ---------- fim da montagem ----------
+
+  // ---------- ícone padrão (silhueta + iniciais, cor pelo universo) ----------
+  function cor(txt) { let h = 0; for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) >>> 0; return "hsl(" + (h % 360) + ",42%,36%)"; }
+  function iniciais(n) { const p = n.replace(/[^\p{L}\p{N} ]/gu, "").split(" ").filter(Boolean); return ((p[0] || "?")[0] + (p[1] ? p[1][0] : "")).toUpperCase(); }
+  const cacheIcone = new Map();
+  function iconePadrao(c) {
+    const k = c.nome + "|" + c.universo; let u = cacheIcone.get(k);
+    if (!u) {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="' + cor(c.universo || c.nome) + '"/>' +
+        '<circle cx="32" cy="22" r="11" fill="rgba(255,255,255,.22)"/><path d="M8 64c0-15 11-24 24-24s24 9 24 24z" fill="rgba(255,255,255,.22)"/>' +
+        '<text x="32" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#fff">' + iniciais(c.nome).replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</text></svg>';
+      u = "data:image/svg+xml;utf8," + encodeURIComponent(svg); cacheIcone.set(k, u);
+    }
+    return u;
+  }
+
+  // ---------- utilidades ----------
+  let tt;
+  function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2400); }
+  function copiar(texto) {
+    const ok = () => toast("Link copiado!");
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok).catch(fb); else fb();
+    function fb() { const t = document.createElement("textarea"); t.value = texto; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); ok(); }
+  }
+  function abrir(l) { if (/^https?:/i.test(l)) window.open(l, "_blank", "noopener"); else location.href = l; }
+
+  // ---------- filtros ----------
+  const unis = [...new Set(PERS.map(c => c.universo).filter(Boolean))].sort(colator.compare);
+  const jogos = [...new Set(ELENCO.map(b => b.jogo))].sort(colator.compare);
+  unis.forEach(u => { const o = document.createElement("option"); o.value = u; o.textContent = u; $("fUni").appendChild(o); });
+  jogos.forEach(j => { const o = document.createElement("option"); o.value = j; o.textContent = j; $("fJogo").appendChild(o); });
+  if (semLink.size) {
+    $("aviso").style.display = "block";
+    $("aviso").textContent = "Jogos do roster sem link (título diferente do pins.js): " + [...semLink].join(", ");
+  }
+
+  function consulta() { return { q: $("busca").value.trim(), u: $("fUni").value, j: $("fJogo").value, so: $("fMod").checked }; }
+  function filtrar() {
+    const { q, u, j, so } = consulta(), palavras = flat(q).split(" ").filter(Boolean), qn = norm(q);
+    const r = PERS.filter(c => palavras.every(w => c.chave.includes(w)) && (!u || c.universo === u) &&
+      (!j && !so || c.aparicoes.some(a => (!j || a.jogo === j) && (!so || a.tipo === "mod"))));
+    if (qn) r.sort((a, b) => (b.nn.startsWith(qn) - a.nn.startsWith(qn)) || colator.compare(a.nome, b.nome));
+    return r;
+  }
+
+  // ---------- cartões ----------
+  function img(src, fallback) {
+    const im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.alt = "";
+    im.src = src; if (fallback) im.onerror = () => { im.onerror = null; im.src = fallback; }; else im.onerror = () => im.remove();
+    return im;
+  }
+  function card(c, j, so) {
+    const d = document.createElement("div"); d.className = "card";
+    const cab = document.createElement("div"); cab.className = "cab";
+    const padrao = iconePadrao(c);
+    cab.appendChild(img(c.icone || padrao, padrao));
+    const id = document.createElement("div"); id.className = "ident";
+    const t = document.createElement("div"); t.className = "topo";
+    const h = document.createElement("h3"); h.textContent = c.nome; t.appendChild(h);
+    if (c.universo) { const s = document.createElement("span"); s.className = "uni"; s.textContent = c.universo; t.appendChild(s); }
+    id.appendChild(t);
+    if (c.alias.length) { const a = document.createElement("div"); a.className = "alias"; a.textContent = "também: " + c.alias.slice(0, 8).join(", "); id.appendChild(a); }
+    cab.appendChild(id); d.appendChild(cab);
+    c.aparicoes.filter(a => (!j || a.jogo === j) && (!so || a.tipo === "mod")).forEach(a => {
+      const r = document.createElement("div"); r.className = "ap";
+      if (a.capa) r.appendChild(img(a.capa));
+      const tx = document.createElement("div"); tx.className = "tx";
+      tx.textContent = a.jogo + (a.versao ? " · " + a.versao : "");
+      const bd = document.createElement("span"); bd.className = "badge" + (a.tipo === "mod" ? " mod" : ""); bd.textContent = a.tipo === "mod" ? "MOD" : "Oficial"; tx.appendChild(bd);
+      if (a.nota) { const n = document.createElement("small"); n.textContent = a.nota; tx.appendChild(n); }
+      r.appendChild(tx);
+      const bt = document.createElement("div"); bt.className = "bt";
+      const cp = document.createElement("button"); cp.className = "c"; cp.textContent = "Copiar"; cp.disabled = !a.link; cp.onclick = () => copiar(a.link);
+      const ab = document.createElement("button"); ab.textContent = "Abrir"; ab.disabled = !a.link; ab.onclick = () => abrir(a.link);
+      bt.append(cp, ab);
+      if (a.web) { const w = document.createElement("button"); w.textContent = "Site"; w.onclick = () => window.open(a.web, "_blank", "noopener"); bt.append(w); }
+      r.appendChild(bt); d.appendChild(r);
+    });
+    return d;
+  }
+
+  // ---------- lista com rolagem infinita (só desenha o que aparece) ----------
+  const TAM = 40;
+  let lista = [], pos = 0, deb = null;
+  function mais() {
+    const { j, so } = consulta(), fim = Math.min(pos + TAM, lista.length), frag = document.createDocumentFragment();
+    for (; pos < fim; pos++) frag.appendChild(card(lista[pos], j, so));
+    $("lista").appendChild(frag);
+  }
+  function encher() {
+    let n = 0;
+    while (pos < lista.length && n++ < 50 && $("sentinela").getBoundingClientRect().top < innerHeight + 800) mais();
+  }
+  function render() {
+    lista = filtrar(); pos = 0; $("lista").innerHTML = "";
+    $("info").textContent = lista.length.toLocaleString("pt-BR") + " de " + PERS.length.toLocaleString("pt-BR") + " personagens · " + jogos.length + " jogos";
+    if (!lista.length) { $("lista").innerHTML = '<div id="vazio">Nenhum personagem encontrado.</div>'; return; }
+    mais(); encher();
+  }
+  new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) encher(); }, { rootMargin: "800px" }).observe($("sentinela"));
+  $("busca").addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(render, 120); });
+  ["fUni", "fJogo", "fMod"].forEach(id => $(id).addEventListener("change", render));
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); $("busca").focus(); $("busca").select(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

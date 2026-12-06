@@ -3,66 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unibox Roster</title>
+<title>Unibox Imergin Roster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;800&family=Merriweather:wght@700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0f1117; --painel:#1a1d27; --borda:#2c3142; --texto:#e8eaf2; --suave:#9aa1b5; --acento:#7c5cff; --mod:#ff5a36; }
+  :root { --bg:#222; --amar:#ffcf2e; --lar:#ff9f1a; --verm:#c40000; --vermclaro:#ff3b30; --tinto:#3a1a18; --texto:#f2f2f2; --suave:#a9a9a9; --mod:#ff5a36; --ok:#2fb344; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--texto);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  #barra { position: sticky; top: 0; z-index: 10; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-    padding: 10px 14px; background: var(--painel); border-bottom: 1px solid var(--borda); }
-  #barra strong { font-size: 16px; }
-  select, input, button { background: var(--bg); color: var(--texto); border: 1px solid var(--borda);
-    border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit; }
-  select { max-width: 220px; }
-  button { cursor: pointer; } button:hover:not(:disabled) { border-color: var(--acento); }
-  button:disabled { opacity: .4; cursor: not-allowed; }
-  #busca { flex: 1; min-width: 200px; max-width: 460px; }
-  label.chk { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--suave); cursor: pointer; }
-  #info { color: var(--suave); font-size: 13px; margin-left: auto; }
-  main { max-width: 920px; margin: 0 auto; padding: 16px; }
-  #aviso { display: none; background: #3a2a14; border: 1px solid #6b4a1c; color: #ffd9a0; border-radius: 10px;
-    padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
-  .card { background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
-  .cab { display: flex; align-items: center; gap: 12px; }
-  .cab img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex: none; background: var(--bg); }
-  .ident { min-width: 0; }
-  .topo { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .topo h3 { margin: 0; font-size: 17px; }
-  .uni { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--borda); color: var(--suave); }
-  .alias { color: var(--suave); font-size: 12px; margin-top: 2px; }
-  .ap { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--borda); }
-  .cab + .ap { margin-top: 10px; }
-  .ap img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: var(--bg); flex: none; }
+  html, body { margin: 0; background: var(--bg); color: var(--texto); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #app { max-width: 1400px; margin: 0 auto; padding: 18px 22px 26px; }
+  h1 { margin: 6px 0 14px; text-align: center; color: var(--amar); font-size: clamp(30px, 5vw, 48px); font-weight: 800; }
+  button, input, select { font-family: inherit; }
+
+  /* linha de cima: carrossel de variações + busca no mapa */
+  #linha { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 12px; min-height: 130px; }
+  .leg { color: var(--amar); text-align: center; font-size: 12px; font-weight: 500; margin-bottom: 8px; }
+  #slots { display: flex; justify-content: center; align-items: center; height: 84px; }
+  .slot { width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--verm); margin-left: -9px; overflow: hidden; background: #181818; flex: none; cursor: pointer; }
+  .slot:first-child { margin-left: 0; }
+  .slot.vazio { cursor: default; }
+  .slot.centro { width: 82px; height: 82px; border-width: 4px; z-index: 2; border-color: var(--vermclaro); box-shadow: 0 0 14px rgba(255,59,48,.55); }
+  .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #rotuloVar { text-align: center; color: var(--amar); font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: 13px; min-height: 18px; margin-top: 6px; }
+  #irMapa { justify-self: end; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
+  #irMapa .leg { font-size: 17px; margin-bottom: 6px; }
+  #irMapa .par { display: flex; align-items: center; gap: 10px; }
+  .globo { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; font-size: 46px;
+    background: radial-gradient(circle at 35% 30%, #4a7aa8, #14263d 70%); box-shadow: 0 0 18px rgba(90,150,210,.45); }
+  #irMapa:hover .globo { box-shadow: 0 0 26px rgba(120,180,240,.8); }
+
+  /* barra de busca + contadores */
+  #ferr { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; flex-wrap: wrap; }
+  #busca { width: 250px; max-width: 100%; background: #181818; color: var(--texto); border: 2px solid var(--lar); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+  .chip { background: var(--amar); color: #1a1a1a; border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 500; }
+  .chip b { font-size: 17px; font-weight: 800; margin-right: 4px; }
+  #btnGrupo { background: none; border: 0; cursor: pointer; padding: 0; line-height: 0; }
+  #contagem { color: var(--suave); font-size: 12px; margin-left: auto; }
+  #filtros { display: none; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  #filtros.on { display: flex; }
+  #filtros select { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 9px; max-width: 230px; }
+  #filtros label { color: var(--suave); font-size: 13px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+
+  /* painel de detalhes (jogos da variação escolhida) */
+  #detalhe { display: none; background: #2b2b2b; border: 1px solid #444; border-radius: 12px; padding: 12px 14px; margin: 6px 0 12px; }
+  #detalhe .cab { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  #detalhe h2 { margin: 0; font-family: Merriweather, Georgia, serif; color: var(--amar); font-size: 20px; }
+  .uni { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #444; color: #ddd; }
+  .alias { color: var(--suave); font-size: 12px; margin-top: 3px; }
+  .ap { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #444; margin-top: 8px; }
+  .ap img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: #181818; flex: none; }
   .ap .tx { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; }
   .ap .tx small { display: block; color: var(--suave); font-size: 12px; }
-  .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: 6px; color: #fff; background: var(--acento); vertical-align: middle; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: 6px; color: #fff; background: #5a6bff; vertical-align: middle; }
   .badge.mod { background: var(--mod); }
   .bt { display: flex; gap: 4px; flex: none; }
-  .bt button { padding: 6px 9px; font-size: 12px; }
-  .bt .c { background: var(--acento); border-color: var(--acento); }
-  #sentinela { height: 1px; }
-  #vazio { color: var(--suave); text-align: center; padding: 40px 10px; }
-  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--acento); color: #fff;
-    padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .bt button { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+  .bt button:hover:not(:disabled) { border-color: var(--amar); }
+  .bt button:disabled { opacity: .35; cursor: not-allowed; }
+  .bt .c { background: var(--amar); color: #1a1a1a; border-color: var(--amar); font-weight: 700; }
+
+  /* palco: grade virtual + barra de rolagem própria */
+  #palco { display: flex; height: max(420px, 62vh); }
+  #grade { position: relative; flex: 1; overflow-y: scroll; scrollbar-width: none; }
+  #grade::-webkit-scrollbar { display: none; }
+  #espaco { position: relative; width: 100%; }
+  #janela { position: absolute; left: 0; right: 0; display: grid; justify-content: center; }
+  .cel { width: 72px; height: 96px; position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .cel .nome { height: 24px; width: 70px; font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: 9px; line-height: 11px; color: var(--amar);
+    text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+  .cel .av { width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--verm); overflow: hidden; background: #181818; margin-top: 3px; }
+  .cel .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cel:not(.vazio):hover .av { border-color: var(--vermclaro); transform: scale(1.07); }
+  .cel.sel .av { border-color: #fff; box-shadow: 0 0 0 3px var(--vermclaro), 0 0 14px var(--vermclaro); }
+  .cel.vazio { cursor: default; } .cel.vazio .nome { visibility: hidden; }
+  .selo { position: absolute; font-size: 10px; line-height: 1; pointer-events: none; }
+  .selo.jog { left: 4px; top: 0; color: var(--amar); font-size: 11px; }
+  .selo.mod { right: 3px; top: -1px; }
+  .selo.var { right: 8px; top: 60px; width: 14px; height: 14px; border-radius: 50%; background: var(--ok); color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center; border: 1px solid #222; }
+  #rolagem { width: 34px; margin-left: 10px; background: var(--tinto); display: flex; flex-direction: column; align-items: center; padding: 6px 0; gap: 6px; border-radius: 4px; }
+  #rolagem button { width: 26px; height: 26px; background: #151515; color: #ddd; border: 2px solid #777; border-radius: 4px; cursor: pointer; font-size: 11px; padding: 0; }
+  #rolagem button:hover { border-color: var(--amar); color: var(--amar); }
+  #trilho { position: relative; flex: 1; width: 26px; border-radius: 4px; background: #1b0d0c; }
+  #polegar { position: absolute; left: 0; right: 0; background: #151515; border: 2px solid #888; border-radius: 4px; cursor: grab; touch-action: none; }
+  #vazioMsg { color: var(--suave); text-align: center; padding: 40px 10px; }
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--amar); color: #1a1a1a; font-weight: 700;
+    padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
   #toast.on { opacity: 1; }
+  @media (max-width: 760px) { #linha { grid-template-columns: 1fr; justify-items: center; } #irMapa { justify-self: center; } }
 </style>
 </head>
 <body>
-<div id="barra">
-  <strong>👥 Unibox Roster</strong>
-  <input id="busca" type="search" placeholder="Pesquisar personagem (ex: kakashi, red death)…" autocomplete="off">
-  <select id="fUni" title="Universo"><option value="">Todos os universos</option></select>
-  <select id="fJogo" title="Jogo"><option value="">Todos os jogos</option></select>
-  <label class="chk"><input type="checkbox" id="fMod"> Só mods</label>
-  <button onclick="location.href='index.html'" title="Voltar ao mapa">🗺️ Mapa</button>
-  <span id="info"></span>
+<div id="app">
+  <h1>Unibox Imergin Roster</h1>
+
+  <div id="linha">
+    <div></div>
+    <div id="carrossel">
+      <div class="leg">Select Variation of the character</div>
+      <div id="slots"></div>
+      <div id="rotuloVar"></div>
+    </div>
+    <a id="irMapa" href="index.html" title="Abrir o Unibox Map">
+      <div class="leg">Search in unibox map</div>
+      <div class="par">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff9f1a" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+        <div class="globo">🌍</div>
+      </div>
+    </a>
+  </div>
+
+  <div id="ferr">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ff9f1a" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+    <input id="busca" type="search" placeholder="Search character (ex: kakashi, red death)…" autocomplete="off">
+    <span class="chip"><b id="nChars">0</b>characters</span>
+    <span class="chip"><b id="nVars">0</b>variations</span>
+    <span class="chip"><b id="nTotal">0</b>total characters + variations</span>
+    <button id="btnGrupo" title="Filtros (universo, jogo, só mods)">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="#ffb21a"><circle cx="12" cy="7" r="3.4"/><path d="M5.5 20c0-4 3-6.4 6.5-6.4s6.5 2.4 6.5 6.4z"/><circle cx="4.6" cy="9.4" r="2.3"/><circle cx="19.4" cy="9.4" r="2.3"/></svg>
+    </button>
+    <span id="contagem"></span>
+  </div>
+  <div id="filtros">
+    <select id="fUni"><option value="">Todos os universos</option></select>
+    <select id="fJogo"><option value="">Todos os jogos</option></select>
+    <label><input type="checkbox" id="fMod"> Só mods</label>
+  </div>
+
+  <section id="detalhe"></section>
+
+  <div id="palco">
+    <div id="grade"><div id="espaco"><div id="janela"></div></div></div>
+    <div id="rolagem"><button id="sobe" title="Subir">▲</button><div id="trilho"><div id="polegar"></div></div><button id="desce" title="Descer">▼</button></div>
+  </div>
 </div>
-<main>
-  <div id="aviso"></div>
-  <div id="lista"></div>
-  <div id="sentinela"></div>
-</main>
 <div id="toast"></div>
 
 <script>window.ELENCO = []; window.ELENCO_TEXTO = [];</script>
@@ -99,13 +172,12 @@
   }
   ELENCO_TEXTO.forEach(lerTexto);
 
-  // ---------- monta o banco: jogos (links do pins.js) + personagens ----------
+  // ---------- monta o banco: jogos (links do pins.js) + personagens + variações ----------
   const JOGOS = new Map();
   PINS.forEach(p => { const k = norm(p.jogo); if (!JOGOS.has(k)) JOGOS.set(k, p); });
 
   const colator = new Intl.Collator("pt-BR");
   const semLink = new Set(), PERS = [], porNome = new Map();
-  // acha um personagem já existente: mesmo nome (ou apelido) e universo compatível
   function achar(nomes, uni) {
     for (const n of nomes) {
       const l = porNome.get(norm(n));
@@ -121,9 +193,8 @@
       const o = typeof it === "string" ? { nome: it } : it, uni = o.universo || b.universo || "";
       const nomes = [o.nome].concat(o.alias || []);
       let c = achar(nomes, uni);
-      if (!c) { c = { nome: o.nome, universo: uni, alias: [], aparicoes: [], icone: "" }; PERS.push(c); }
+      if (!c) { c = { nome: o.nome, universo: uni, alias: [], aparicoes: [], icone: "", vars: new Map() }; PERS.push(c); }
       if (!c.universo && uni) c.universo = uni;
-      if (!c.icone && o.icone) c.icone = o.icone;
       nomes.forEach(n => {
         const k = norm(n); let l = porNome.get(k);
         if (!l) porNome.set(k, l = []);
@@ -132,12 +203,24 @@
       });
       const tipo = o.tipo || b.tipo || "oficial", versao = o.versao || "";
       if (c.aparicoes.some(a => a.jogo === b.jogo && a.versao === versao && a.tipo === tipo)) return; // já listado
-      c.aparicoes.push({ jogo: b.jogo, versao: versao, tipo: tipo, nota: o.nota || b.nota || "", link: link, web: web, capa: capa });
+      const ap = { jogo: b.jogo, versao: versao, tipo: tipo, nota: o.nota || b.nota || "", link: link, web: web, capa: capa };
+      c.aparicoes.push(ap);
+      let v = c.vars.get(versao);
+      if (!v) { v = { versao: versao, icone: "", aps: [] }; c.vars.set(versao, v); }
+      if (!v.icone && o.icone) v.icone = o.icone;
+      if (!versao && !c.icone && o.icone) c.icone = o.icone;   // retrato do personagem = ícone da versão base
+      v.aps.push(ap);
     });
   });
+  let nVariacoes = 0;
   PERS.forEach(c => {
     c.nn = norm(c.nome);
-    c.chave = flat([c.nome].concat(c.alias, [c.universo], c.aparicoes.map(a => a.jogo)).join(" ")).replace(/ /g, "");
+    c.chave = flat([c.nome].concat(c.alias, [c.universo], c.aparicoes.map(a => a.jogo), c.aparicoes.map(a => a.versao)).join(" ")).replace(/ /g, "");
+    c.lista = [...c.vars.values()].sort((a, b) => (a.versao ? 1 : 0) - (b.versao ? 1 : 0) || colator.compare(a.versao, b.versao));
+    c.temVar = c.lista.length > 1;
+    c.mod = c.aparicoes.some(a => a.tipo === "mod");
+    c.multi = new Set(c.aparicoes.map(a => a.jogo)).size > 1;        // aparece em mais de um jogo
+    nVariacoes += c.lista.filter(v => v.versao).length;
   });
   PERS.sort((a, b) => colator.compare(a.nome, b.nome));
   // ---------- fim da montagem ----------
@@ -146,16 +229,23 @@
   function cor(txt) { let h = 0; for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) >>> 0; return "hsl(" + (h % 360) + ",42%,36%)"; }
   function iniciais(n) { const p = n.replace(/[^\p{L}\p{N} ]/gu, "").split(" ").filter(Boolean); return ((p[0] || "?")[0] + (p[1] ? p[1][0] : "")).toUpperCase(); }
   const cacheIcone = new Map();
-  function iconePadrao(c) {
-    const k = c.nome + "|" + c.universo; let u = cacheIcone.get(k);
+  function iconePadrao(nome, universo) {
+    const k = nome + "|" + universo; let u = cacheIcone.get(k);
     if (!u) {
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="' + cor(c.universo || c.nome) + '"/>' +
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + cor(universo || nome) + '"/>' +
         '<circle cx="32" cy="22" r="11" fill="rgba(255,255,255,.22)"/><path d="M8 64c0-15 11-24 24-24s24 9 24 24z" fill="rgba(255,255,255,.22)"/>' +
-        '<text x="32" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#fff">' + iniciais(c.nome).replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</text></svg>';
+        '<text x="32" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#fff">' + iniciais(nome).replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</text></svg>';
       u = "data:image/svg+xml;utf8," + encodeURIComponent(svg); cacheIcone.set(k, u);
     }
     return u;
   }
+  function img(src, fallback) {
+    const im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.alt = ""; im.draggable = false;
+    im.src = src; if (fallback) im.onerror = () => { im.onerror = null; im.src = fallback; }; else im.onerror = () => im.remove();
+    return im;
+  }
+  const retrato = c => c.icone || iconePadrao(c.nome, c.universo);
+  const retratoVar = (c, v) => v.icone || (v.versao ? iconePadrao(v.versao + " " + c.nome, c.universo) : retrato(c));
 
   // ---------- utilidades ----------
   let tt;
@@ -167,86 +257,146 @@
   }
   function abrir(l) { if (/^https?:/i.test(l)) window.open(l, "_blank", "noopener"); else location.href = l; }
 
-  // ---------- filtros ----------
+  // ---------- filtros e contadores ----------
   const unis = [...new Set(PERS.map(c => c.universo).filter(Boolean))].sort(colator.compare);
   const jogos = [...new Set(ELENCO.map(b => b.jogo))].sort(colator.compare);
   unis.forEach(u => { const o = document.createElement("option"); o.value = u; o.textContent = u; $("fUni").appendChild(o); });
   jogos.forEach(j => { const o = document.createElement("option"); o.value = j; o.textContent = j; $("fJogo").appendChild(o); });
-  if (semLink.size) {
-    $("aviso").style.display = "block";
-    $("aviso").textContent = "Jogos do roster sem link (título diferente do pins.js): " + [...semLink].join(", ");
-  }
+  $("nChars").textContent = PERS.length.toLocaleString("pt-BR");
+  $("nVars").textContent = nVariacoes.toLocaleString("pt-BR");
+  $("nTotal").textContent = (PERS.length + nVariacoes).toLocaleString("pt-BR");
+  $("btnGrupo").onclick = () => $("filtros").classList.toggle("on");
+  if (semLink.size) setTimeout(() => toast("Jogos do roster sem link no pins.js: " + [...semLink].slice(0, 3).join(", ") + (semLink.size > 3 ? "…" : "")), 600);
 
-  function consulta() { return { q: $("busca").value.trim(), u: $("fUni").value, j: $("fJogo").value, so: $("fMod").checked }; }
   function filtrar() {
-    const { q, u, j, so } = consulta(), palavras = flat(q).split(" ").filter(Boolean), qn = norm(q);
+    const q = $("busca").value.trim(), u = $("fUni").value, j = $("fJogo").value, so = $("fMod").checked;
+    const palavras = flat(q).split(" ").filter(Boolean), qn = norm(q);
     const r = PERS.filter(c => palavras.every(w => c.chave.includes(w)) && (!u || c.universo === u) &&
       (!j && !so || c.aparicoes.some(a => (!j || a.jogo === j) && (!so || a.tipo === "mod"))));
     if (qn) r.sort((a, b) => (b.nn.startsWith(qn) - a.nn.startsWith(qn)) || colator.compare(a.nome, b.nome));
     return r;
   }
 
-  // ---------- cartões ----------
-  function img(src, fallback) {
-    const im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.alt = "";
-    im.src = src; if (fallback) im.onerror = () => { im.onerror = null; im.src = fallback; }; else im.onerror = () => im.remove();
-    return im;
+  // ---------- seleção: carrossel de variações + jogos ----------
+  let sel = null, vi = 0;
+  function pintarCarrossel() {
+    const box = $("slots"); box.innerHTML = "";
+    const L = sel ? sel.lista : [];
+    for (let k = -2; k <= 2; k++) {
+      const v = L[vi + k], s = document.createElement("div");
+      s.className = "slot" + (k === 0 ? " centro" : "") + (v ? "" : " vazio");
+      if (v) { s.appendChild(img(retratoVar(sel, v), iconePadrao(sel.nome, sel.universo))); s.title = v.versao || "Base"; if (k) s.onclick = () => { vi += k; atualizarSelecao(); }; }
+      box.appendChild(s);
+    }
+    $("rotuloVar").textContent = sel ? (sel.lista[vi].versao || (sel.temVar ? "Base" : sel.nome)) : "Pick a character";
   }
-  function card(c, j, so) {
-    const d = document.createElement("div"); d.className = "card";
+  function linhaJogo(a) {
+    const r = document.createElement("div"); r.className = "ap";
+    if (a.capa) r.appendChild(img(a.capa));
+    const tx = document.createElement("div"); tx.className = "tx"; tx.textContent = a.jogo;
+    const bd = document.createElement("span"); bd.className = "badge" + (a.tipo === "mod" ? " mod" : ""); bd.textContent = a.tipo === "mod" ? "MOD" : "Official"; tx.appendChild(bd);
+    if (a.nota) { const n = document.createElement("small"); n.textContent = a.nota; tx.appendChild(n); }
+    r.appendChild(tx);
+    const bt = document.createElement("div"); bt.className = "bt";
+    const cp = document.createElement("button"); cp.className = "c"; cp.textContent = "Copy"; cp.disabled = !a.link; cp.onclick = () => copiar(a.link);
+    const ab = document.createElement("button"); ab.textContent = "Open"; ab.disabled = !a.link; ab.onclick = () => abrir(a.link);
+    bt.append(cp, ab);
+    if (a.web) { const w = document.createElement("button"); w.textContent = "Site"; w.onclick = () => window.open(a.web, "_blank", "noopener"); bt.append(w); }
+    r.appendChild(bt); return r;
+  }
+  function pintarDetalhe() {
+    const p = $("detalhe"); p.innerHTML = "";
+    if (!sel) { p.style.display = "none"; $("irMapa").href = "index.html"; return; }
+    const v = sel.lista[vi];
+    p.style.display = "block";
     const cab = document.createElement("div"); cab.className = "cab";
-    const padrao = iconePadrao(c);
-    cab.appendChild(img(c.icone || padrao, padrao));
-    const id = document.createElement("div"); id.className = "ident";
-    const t = document.createElement("div"); t.className = "topo";
-    const h = document.createElement("h3"); h.textContent = c.nome; t.appendChild(h);
-    if (c.universo) { const s = document.createElement("span"); s.className = "uni"; s.textContent = c.universo; t.appendChild(s); }
-    id.appendChild(t);
-    if (c.alias.length) { const a = document.createElement("div"); a.className = "alias"; a.textContent = "também: " + c.alias.slice(0, 8).join(", "); id.appendChild(a); }
-    cab.appendChild(id); d.appendChild(cab);
-    c.aparicoes.filter(a => (!j || a.jogo === j) && (!so || a.tipo === "mod")).forEach(a => {
-      const r = document.createElement("div"); r.className = "ap";
-      if (a.capa) r.appendChild(img(a.capa));
-      const tx = document.createElement("div"); tx.className = "tx";
-      tx.textContent = a.jogo + (a.versao ? " · " + a.versao : "");
-      const bd = document.createElement("span"); bd.className = "badge" + (a.tipo === "mod" ? " mod" : ""); bd.textContent = a.tipo === "mod" ? "MOD" : "Oficial"; tx.appendChild(bd);
-      if (a.nota) { const n = document.createElement("small"); n.textContent = a.nota; tx.appendChild(n); }
-      r.appendChild(tx);
-      const bt = document.createElement("div"); bt.className = "bt";
-      const cp = document.createElement("button"); cp.className = "c"; cp.textContent = "Copiar"; cp.disabled = !a.link; cp.onclick = () => copiar(a.link);
-      const ab = document.createElement("button"); ab.textContent = "Abrir"; ab.disabled = !a.link; ab.onclick = () => abrir(a.link);
-      bt.append(cp, ab);
-      if (a.web) { const w = document.createElement("button"); w.textContent = "Site"; w.onclick = () => window.open(a.web, "_blank", "noopener"); bt.append(w); }
-      r.appendChild(bt); d.appendChild(r);
-    });
+    const h = document.createElement("h2"); h.textContent = sel.nome + (v.versao ? " · " + v.versao : ""); cab.appendChild(h);
+    if (sel.universo) { const s = document.createElement("span"); s.className = "uni"; s.textContent = sel.universo; cab.appendChild(s); }
+    p.appendChild(cab);
+    if (sel.alias.length) { const a = document.createElement("div"); a.className = "alias"; a.textContent = "also: " + sel.alias.slice(0, 8).join(", "); p.appendChild(a); }
+    v.aps.forEach(a => p.appendChild(linhaJogo(a)));
+    // "Search in unibox map": abre o mapa já no primeiro jogo desta variação
+    $("irMapa").href = "index.html?q=" + encodeURIComponent(v.aps[0].jogo);
+  }
+  function atualizarSelecao() { vi = Math.max(0, Math.min(vi, sel ? sel.lista.length - 1 : 0)); pintarCarrossel(); pintarDetalhe(); ultimoIni = -1; desenhar(); }
+  function escolher(c) { sel = c; vi = 0; atualizarSelecao(); }
+
+  // ---------- grade virtual (só desenha as linhas visíveis) ----------
+  const CW = 72, CH = 96;
+  let itens = [], cols = 1, total = 0, ultimoIni = -1, ultimoFim = -1;
+  function celula(c) {
+    const d = document.createElement("div");
+    if (!c) { d.className = "cel vazio"; d.innerHTML = '<div class="nome"></div><div class="av"></div>'; return d; }
+    d.className = "cel" + (c === sel ? " sel" : ""); d.title = c.nome + (c.universo ? " — " + c.universo : "");
+    const nm = document.createElement("div"); nm.className = "nome"; nm.textContent = c.nome; d.appendChild(nm);
+    const av = document.createElement("div"); av.className = "av"; av.appendChild(img(retrato(c), iconePadrao(c.nome, c.universo))); d.appendChild(av);
+    if (c.multi) { const s = document.createElement("span"); s.className = "selo jog"; s.textContent = "▷"; d.appendChild(s); }
+    if (c.mod) { const s = document.createElement("span"); s.className = "selo mod"; s.textContent = "🛠"; d.appendChild(s); }
+    if (c.temVar) { const s = document.createElement("span"); s.className = "selo var"; s.textContent = "+"; d.appendChild(s); }
+    d.onclick = () => escolher(c);
     return d;
   }
-
-  // ---------- lista com rolagem infinita (só desenha o que aparece) ----------
-  const TAM = 40;
-  let lista = [], pos = 0, deb = null;
-  function mais() {
-    const { j, so } = consulta(), fim = Math.min(pos + TAM, lista.length), frag = document.createDocumentFragment();
-    for (; pos < fim; pos++) frag.appendChild(card(lista[pos], j, so));
-    $("lista").appendChild(frag);
+  function desenhar() {
+    const g = $("grade"), linhas = total / cols;
+    const l0 = Math.min(Math.max(0, linhas - 1), Math.max(0, Math.floor(g.scrollTop / CH) - 2)), l1 = Math.min(linhas, Math.ceil((g.scrollTop + g.clientHeight) / CH) + 2);
+    if (l0 === ultimoIni && l1 === ultimoFim) return;
+    ultimoIni = l0; ultimoFim = l1;
+    const j = $("janela"), frag = document.createDocumentFragment();
+    for (let i = l0 * cols; i < l1 * cols; i++) frag.appendChild(celula(itens[i]));
+    j.style.top = l0 * CH + "px"; j.style.gridTemplateColumns = "repeat(" + cols + "," + CW + "px)"; j.style.gridAutoRows = CH + "px";
+    j.innerHTML = ""; j.appendChild(frag);
   }
-  function encher() {
-    let n = 0;
-    while (pos < lista.length && n++ < 50 && $("sentinela").getBoundingClientRect().top < innerHeight + 800) mais();
+  function layout() {
+    const g = $("grade");
+    cols = Math.max(1, Math.floor(g.clientWidth / CW));
+    const minimo = cols * Math.max(5, Math.ceil(g.clientHeight / CH));        // preenche a tela com círculos vazios, como no design
+    total = Math.max(minimo, Math.ceil(itens.length / cols) * cols);
+    $("espaco").style.height = (total / cols) * CH + "px";
+    ultimoIni = -1; desenhar(); atualizarBarra();
   }
   function render() {
-    lista = filtrar(); pos = 0; $("lista").innerHTML = "";
-    $("info").textContent = lista.length.toLocaleString("pt-BR") + " de " + PERS.length.toLocaleString("pt-BR") + " personagens · " + jogos.length + " jogos";
-    if (!lista.length) { $("lista").innerHTML = '<div id="vazio">Nenhum personagem encontrado.</div>'; return; }
-    mais(); encher();
+    itens = filtrar(); $("grade").scrollTop = 0;
+    $("contagem").textContent = itens.length === PERS.length ? "" : itens.length.toLocaleString("pt-BR") + " shown";
+    layout();
   }
-  new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) encher(); }, { rootMargin: "800px" }).observe($("sentinela"));
+
+  // ---------- barra de rolagem própria ----------
+  function atualizarBarra() {
+    const g = $("grade"), tr = $("trilho"), th = $("polegar"), sh = g.scrollHeight, ch = g.clientHeight, th0 = tr.clientHeight;
+    if (sh <= ch + 1) { th.style.display = "none"; return; }
+    th.style.display = "";
+    const tam = Math.max(30, th0 * ch / sh);
+    th.style.height = tam + "px"; th.style.top = (g.scrollTop / (sh - ch)) * (th0 - tam) + "px";
+  }
+  let raf = 0;
+  $("grade").addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; desenhar(); atualizarBarra(); }); });
+  $("sobe").onclick = () => $("grade").scrollBy({ top: -CH * 2, behavior: "smooth" });
+  $("desce").onclick = () => $("grade").scrollBy({ top: CH * 2, behavior: "smooth" });
+  $("polegar").onpointerdown = e => {
+    e.preventDefault(); const th = $("polegar"), g = $("grade"), y0 = e.clientY, s0 = g.scrollTop; th.setPointerCapture(e.pointerId); th.style.cursor = "grabbing";
+    th.onpointermove = ev => { const livre = Math.max(1, $("trilho").clientHeight - th.offsetHeight); g.scrollTop = s0 + (ev.clientY - y0) * (g.scrollHeight - g.clientHeight) / livre; };
+    th.onpointerup = () => { th.onpointermove = null; th.onpointerup = null; th.style.cursor = ""; };
+  };
+  $("trilho").onpointerdown = e => {
+    if (e.target === $("polegar")) return;
+    const r = $("trilho").getBoundingClientRect(), g = $("grade"); g.scrollTop = (e.clientY - r.top) / r.height * (g.scrollHeight - g.clientHeight);
+  };
+  if (window.ResizeObserver) new ResizeObserver(() => layout()).observe($("grade")); else addEventListener("resize", layout);
+
+  // ---------- entradas ----------
+  let deb = null;
   $("busca").addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(render, 120); });
   ["fUni", "fJogo", "fMod"].forEach(id => $(id).addEventListener("change", render));
+  $("carrossel").addEventListener("wheel", e => { if (!sel) return; e.preventDefault(); vi += e.deltaY > 0 ? 1 : -1; atualizarSelecao(); }, { passive: false });
   document.addEventListener("keydown", e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); $("busca").focus(); $("busca").select(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); $("busca").focus(); $("busca").select(); return; }
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key === "ArrowRight" && sel) { vi++; atualizarSelecao(); }
+    if (e.key === "ArrowLeft" && sel) { vi--; atualizarSelecao(); }
+    if (e.key === "Escape" && sel) { sel = null; atualizarSelecao(); }
   });
-  render();
+
+  pintarCarrossel(); pintarDetalhe(); render();
 })();
 </script>
 </body>

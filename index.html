@@ -466,7 +466,14 @@
   });
   sel.onchange = () => carregarMapa(sel.value);
   legenda();
-  carregarMapa(Object.keys(MAPAS)[0]);
+  // vindo do Roster: index.html?q=Nome do jogo  ->  abre o mapa já no pin desse jogo
+  const q0 = new URLSearchParams(location.search).get("q");
+  carregarMapa(Object.keys(MAPAS)[0]).then(() => {
+    if (!q0) return;
+    const k = norm(q0);
+    const alvo = PINS.find(p => norm(p.jogo) === k) || PINS.find(p => norm([p.nome, p.jogo].join(" ")).includes(k));
+    if (alvo) irPara(alvo); else { $("busca").value = q0; $("busca").dispatchEvent(new Event("input")); }
+  });
 })();
 </script>
 </body>

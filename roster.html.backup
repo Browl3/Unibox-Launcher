@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unibox Imergin Roster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;800&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicontransparent.png">
+
+<style>
+  :root { --bg:#222; --amar:#ffcf2e; --lar:#ff9f1a; --verm:#c40000; --vermclaro:#ff3b30; --tinto:#3a1a18; --texto:#f2f2f2; --suave:#a9a9a9; --mod:#ff5a36; --ok:#2fb344; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--texto); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #app { max-width: 1400px; margin: 0 auto; padding: 18px 22px 26px; }
+  h1 { margin: 6px 0 14px; text-align: center; color: var(--amar); font-size: clamp(30px, 5vw, 48px); font-weight: 800; }
+  button, input, select { font-family: inherit; }
+
+  /* linha de cima: carrossel de variações + busca no mapa */
+  #linha { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 12px; min-height: 130px; }
+  .leg { color: var(--amar); text-align: center; font-size: 12px; font-weight: 500; margin-bottom: 8px; }
+  #slots { display: flex; justify-content: center; align-items: center; height: 84px; }
+  .slot { width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--verm); margin-left: -9px; overflow: hidden; background: #181818; flex: none; cursor: pointer; }
+  .slot:first-child { margin-left: 0; }
+  .slot.vazio { cursor: default; }
+  .slot.centro { width: 82px; height: 82px; border-width: 4px; z-index: 2; border-color: var(--vermclaro); box-shadow: 0 0 14px rgba(255,59,48,.55); }
+  .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #rotuloVar { text-align: center; color: var(--amar); font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: 13px; min-height: 18px; margin-top: 6px; }
+  #irMapa { justify-self: end; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
+  #irMapa .leg { font-size: 17px; margin-bottom: 6px; }
+  #irMapa .par { display: flex; align-items: center; gap: 10px; }
+  .globo { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; font-size: 46px;
+    background: radial-gradient(circle at 35% 30%, #4a7aa8, #14263d 70%); box-shadow: 0 0 18px rgba(90,150,210,.45); }
+  #irMapa:hover .globo { box-shadow: 0 0 26px rgba(120,180,240,.8); }
+
+  /* barra de busca + contadores */
+  #ferr { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; flex-wrap: wrap; }
+  #busca { width: 250px; max-width: 100%; background: #181818; color: var(--texto); border: 2px solid var(--lar); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+  .chip { background: var(--amar); color: #1a1a1a; border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 500; }
+  .chip b { font-size: 17px; font-weight: 800; margin-right: 4px; }
+  #btnGrupo { background: none; border: 0; cursor: pointer; padding: 0; line-height: 0; }
+  #contagem { color: var(--suave); font-size: 12px; margin-left: auto; }
+  #filtros { display: none; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  #filtros.on { display: flex; }
+  #filtros select { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 9px; max-width: 230px; }
+  #filtros label { color: var(--suave); font-size: 13px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+
+  /* painel de detalhes (jogos da variação escolhida) */
+  #detalhe { display: none; background: #2b2b2b; border: 1px solid #444; border-radius: 12px; padding: 12px 14px; margin: 6px 0 12px; }
+  #detalhe .cab { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  #detalhe h2 { margin: 0; font-family: Merriweather, Georgia, serif; color: var(--amar); font-size: 20px; }
+  .uni { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #444; color: #ddd; }
+  .alias { color: var(--suave); font-size: 12px; margin-top: 3px; }
+  .ap { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #444; margin-top: 8px; }
+  .ap img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: #181818; flex: none; }
+  .ap .tx { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; }
+  .ap .tx small { display: block; color: var(--suave); font-size: 12px; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: 6px; color: #fff; background: #5a6bff; vertical-align: middle; }
+  .badge.mod { background: var(--mod); }
+  .bt { display: flex; gap: 4px; flex: none; }
+  .bt button { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+  .bt button:hover:not(:disabled) { border-color: var(--amar); }
+  .bt button:disabled { opacity: .35; cursor: not-allowed; }
+  .bt .c { background: var(--amar); color: #1a1a1a; border-color: var(--amar); font-weight: 700; }
+
+  /* palco: grade virtual + barra de rolagem própria */
+  #palco { display: flex; height: max(420px, 62vh); }
+  #grade { position: relative; flex: 1; overflow-y: scroll; scrollbar-width: none; }
+  #grade::-webkit-scrollbar { display: none; }
+  #espaco { position: relative; width: 100%; }
+  #janela { position: absolute; left: 0; right: 0; display: grid; justify-content: center; }
+  .cel { width: 72px; height: 96px; position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .cel .nome { height: 24px; width: 70px; font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: 9px; line-height: 11px; color: var(--amar);
+    text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+  .cel .av { width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--verm); overflow: hidden; background: #181818; margin-top: 3px; }
+  .cel .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cel:not(.vazio):hover .av { border-color: var(--vermclaro); transform: scale(1.07); }
+  .cel.sel .av { border-color: #fff; box-shadow: 0 0 0 3px var(--vermclaro), 0 0 14px var(--vermclaro); }
+  .cel.vazio { cursor: default; } .cel.vazio .nome { visibility: hidden; }
+  .selo { position: absolute; font-size: 10px; line-height: 1; pointer-events: none; }
+  .selo.jog { left: 4px; top: 0; color: var(--amar); font-size: 11px; }
+  .selo.mod { right: 3px; top: -1px; }
+  .selo.var { right: 8px; top: 60px; width: 14px; height: 14px; border-radius: 50%; background: var(--ok); color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center; border: 1px solid #222; }
+  #rolagem { width: 34px; margin-left: 10px; background: var(--tinto); display: flex; flex-direction: column; align-items: center; padding: 6px 0; gap: 6px; border-radius: 4px; }
+  #rolagem button { width: 26px; height: 26px; background: #151515; color: #ddd; border: 2px solid #777; border-radius: 4px; cursor: pointer; font-size: 11px; padding: 0; }
+  #rolagem button:hover { border-color: var(--amar); color: var(--amar); }
+  #trilho { position: relative; flex: 1; width: 26px; border-radius: 4px; background: #1b0d0c; }
+  #polegar { position: absolute; left: 0; right: 0; background: #151515; border: 2px solid #888; border-radius: 4px; cursor: grab; touch-action: none; }
+  #vazioMsg { color: var(--suave); text-align: center; padding: 40px 10px; }
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--amar); color: #1a1a1a; font-weight: 700;
+    padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
+  #toast.on { opacity: 1; }
+
+  /* botão + modo de edição de ícones */
+  #btnEditar { background: #181818; color: var(--texto); border: 2px solid var(--lar); border-radius: 10px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  #btnEditar:hover { border-color: var(--amar); }
+  body.editando #btnEditar { background: var(--lar); color: #1a1a1a; font-weight: 700; }
+  .lapis { position: absolute; left: 6px; top: 64px; width: 20px; height: 20px; border-radius: 50%; background: var(--amar); color: #1a1a1a;
+    font-size: 10px; display: none; place-items: center; z-index: 3; border: 1px solid #222; }
+  body.editando .cel:not(.vazio) .lapis { display: grid; }
+  .btEditIco { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .btEditIco:hover { border-color: var(--amar); }
+
+  /* editor de ícone */
+  #modalIco { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 100; align-items: center; justify-content: center; }
+  #modalIco.on { display: flex; }
+  #modalBox { background: #2b2b2b; border: 1px solid #555; border-radius: 14px; padding: 16px; width: min(600px, 94vw); }
+  #modalTit { color: var(--amar); font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: 18px; margin-bottom: 12px; }
+  #modalArea { display: flex; gap: 14px; }
+  #cropView { position: relative; width: 230px; height: 230px; flex: none; border: 2px dashed #777; border-radius: 12px; overflow: hidden;
+    background: #181818; touch-action: none; cursor: grab; }
+  #cropView.arrastando { cursor: grabbing; }
+  #cropView.soltando { border-color: var(--amar); }
+  #cropImg { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: center; }
+  #cropVazio { position: absolute; inset: 0; display: grid; place-items: center; color: var(--suave); font-size: 12px; text-align: center; padding: 16px; line-height: 1.5; }
+  #modalLado { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .mBt { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 10px; font-size: 13px; cursor: pointer; }
+  .mBt:hover { border-color: var(--amar); }
+  .mBt.principal { background: var(--amar); color: #1a1a1a; border-color: var(--amar); font-weight: 700; }
+  .mBt.perigo { color: var(--vermclaro); }
+  .mRow { display: flex; gap: 6px; }
+  .mRow input { flex: 1; min-width: 0; background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 9px; font-size: 13px; }
+  .mAjuda { color: var(--suave); font-size: 11px; line-height: 1.5; }
+  .mZoom { color: var(--suave); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .mZoom input { flex: 1; }
+  .mBts { display: flex; gap: 6px; margin-top: auto; align-items: center; }
+  @media (max-width: 560px) { #modalArea { flex-direction: column; align-items: center; } }
+  @media (max-width: 760px) { #linha { grid-template-columns: 1fr; justify-items: center; } #irMapa { justify-self: center; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>Unibox Imergin Roster</h1>
+
+  <div id="linha">
+    <div></div>
+    <div id="carrossel">
+      <div class="leg">Select Variation of the character</div>
+      <div id="slots"></div>
+      <div id="rotuloVar"></div>
+    </div>
+    <a id="irMapa" href="index.html" title="Abrir o Unibox Map">
+      <div class="leg">Search in unibox map</div>
+      <div class="par">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff9f1a" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+        <div class="globo">🌍</div>
+      </div>
+    </a>
+  </div>
+
+  <div id="ferr">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ff9f1a" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+    <input id="busca" type="search" placeholder="Search character (ex: kakashi, red death)…" autocomplete="off">
+    <span class="chip"><b id="nChars">0</b>characters</span>
+    <span class="chip"><b id="nVars">0</b>variations</span>
+    <span class="chip"><b id="nTotal">0</b>total characters + variations</span>
+    <button id="btnGrupo" title="Filtros (universo, jogo, só mods)">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="#ffb21a"><circle cx="12" cy="7" r="3.4"/><path d="M5.5 20c0-4 3-6.4 6.5-6.4s6.5 2.4 6.5 6.4z"/><circle cx="4.6" cy="9.4" r="2.3"/><circle cx="19.4" cy="9.4" r="2.3"/></svg>
+    </button>
+    <button id="btnEditar" title="Edit the icons (upload, paste, link or drag an image)">✏️ Edit icons</button>
+    <span id="contagem"></span>
+  </div>
+  <div id="filtros">
+    <select id="fUni"><option value="">Todos os universos</option></select>
+    <select id="fJogo"><option value="">Todos os jogos</option></select>
+    <label><input type="checkbox" id="fMod"> Só mods</label>
+  </div>
+
+  <section id="detalhe"></section>
+
+  <div id="palco">
+    <div id="grade"><div id="espaco"><div id="janela"></div></div></div>
+    <div id="rolagem"><button id="sobe" title="Subir">▲</button><div id="trilho"><div id="polegar"></div></div><button id="desce" title="Descer">▼</button></div>
+  </div>
+</div>
+<div id="modalIco">
+  <div id="modalBox">
+    <div id="modalTit">Edit icon</div>
+    <div id="modalArea">
+      <div id="cropView">
+        <img id="cropImg" alt="">
+        <div id="cropVazio"></div>
+      </div>
+      <div id="modalLado">
+        <input type="file" id="arqIco" accept="image/*" hidden>
+        <button class="mBt" id="btArq">📁 Upload image</button>
+        <div class="mRow"><input id="urlIco" type="url" placeholder="Paste an image link (https://…)"><button class="mBt" id="btUrl">Use</button></div>
+        <div class="mAjuda">Or paste with <b>Ctrl+V</b>, and you can <b>drag an image</b> (or its link) from any site and drop it on the picture. Drag the picture inside the frame to position it, scroll to zoom.</div>
+        <label class="mZoom">Zoom <input type="range" id="zoomIco" min="100" max="400" value="100"></label>
+        <div class="mBts">
+          <button class="mBt perigo" id="btReset">↺ Reset</button>
+          <span style="flex:1"></span>
+          <button class="mBt" id="btCancel">Cancel</button>
+          <button class="mBt principal" id="btSave">💾 Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>window.ELENCO = []; window.ELENCO_TEXTO = []; window.UNIVERSOS = [];</script>
+<script src="pins.js"></script>
+<script src="roster.js"></script>
+<!-- outros arquivos de dados: crie e inclua aqui (a linha some sem erro se o arquivo não existir) -->
+<script src="roster-universos.js"></script>
+<script src="roster-gmod.js"></script>
+<script src="roster-nba2k.js"></script>
+<script src="roster-lego.js"></script>
+<script src="roster-mods.js"></script>
+<script>
+(function () {
+  const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const flat = s => norm(s).replace(/[^a-z0-9 ]/g, "");           // "Spider-Man" -> "spiderman"
+  const $ = id => document.getElementById(id);
+
+  // ---------- lista em texto -> blocos ----------
+  function lerTexto(txt) {
+    let b = null;
+    txt.split("\n").forEach(l => {
+      l = l.trim();
+      if (!l || l.startsWith("//")) return;
+      if (b && b.raw && l[0] !== "#") {                    // formato=gmod: "Nome | models/....mdl"
+        const f = l.split(" | ");
+        b.raw.push({ nome: f[0].trim(), caminho: (f[1] || "").trim(), icone: (f[2] || "").trim(), nota: (f[3] || "").trim() }); return;
+      }
+      if (b && b.formato === "2k" && l[0] !== "#") {         // "OVR | Jogador | Time | Posições"; o time vira a VARIAÇÃO
+        const m = l.match(/^(\d{2,3})\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*(.+)$/);
+        if (m) {
+          let time = m[3], duvida = "", q = time.match(/^(.*?)\s*\((.*)\)\s*$/);
+          if (q) { time = q[1]; duvida = q[2]; }              // "Phoenix Suns (if included)" -> time + aviso
+          b.itens.push({ nome: m[2], versao: time, nota: "OVR " + m[1] + " · " + m[4] + (duvida ? " · " + duvida + " (confirmar no jogo)" : "") });
+        }
+        return;
+      }
+      const p = l.split("|").map(x => x.trim());
+      if (l[0] === "#") {
+        b = { jogo: p[0].replace(/^#\s*/, ""), itens: [] };
+        p.slice(1).forEach(kv => { const i = kv.indexOf("="); if (i > 0) b[kv.slice(0, i).trim()] = kv.slice(i + 1).trim(); });
+        if (b.formato === "gmod") b.raw = [];
+        ELENCO.push(b); return;
+      }
+      if (!b || !p[0]) return;
+      const it = { nome: p[0] };
+      if (p[1]) it.universo = p[1];
+      if (p[2]) it.alias = p[2].split(";").map(x => x.trim()).filter(Boolean);
+      if (p[3]) it.nota = p[3];
+      if (p[4]) it.icone = p[4];
+      if (p[5]) it.modelo = p[5];
+      b.itens.push(it);
+    });
+  }
+  ELENCO_TEXTO.forEach(lerTexto);
+
+  // ---------- importação do Garry's Mod: linhas "Nome | models/....mdl" ----------
+  // universo: primeira regra de roster-universos.js que combina com a pasta/nome ([universo, regex, escopo "p"=pasta "n"=nome])
+  const REGRAS = UNIVERSOS.map(r => ({ u: r[0], re: new RegExp(r[1], "i"), escopo: r[2] || "" }));
+  function universoDe(nome, caminho) {
+    const p = norm(caminho), n = norm(nome), pn = p + " " + n;
+    for (const r of REGRAS) if (r.re.test(r.escopo === "p" ? p : r.escopo === "n" ? n : pn)) return r.u;
+    return "";
+  }
+  // palavras que indicam "versão do mesmo personagem" quando o nome-base tem uma palavra só (Vegeta Majin Sparking Zero)
+  const PALAVRAS_VAR = /\b(ssj\d?|ssg|ssb|super|saiyan|sparking|zero|gear|sage|mode|mark ?\d*|armor|armour|suit|classic|movie|retro|remake|bankai|rikudou|majin|kid|young|old|adult|evil|dark|mecha|2k|hr|hd|v\d|outfit|costume|cape|casual|battle|damaged|ultra|ultimate|infinity|endgame|early|final|form|base|mui|ui|god|alt|nsfw)\b/i;
+  function converterGmod(b) {
+    const reg = [];
+    b.raw.forEach(r => {
+      let nome = r.nome, tag = "", versao = "", m = nome.match(/^\(([A-Z0-9]{2,8})\)\s*(?:-\s*)?(.+)$/);  // "(LBPP) Batman", "(172) - Pichu"
+      if (m && !/^(MCU|DCEU|DCU|NSFW|SSJ\d?|GT|DBZ|DBS|MK\d?|HD|HR|CW)$/.test(m[1])) { tag = m[1]; nome = m[2]; } else m = null;   // "(LBPP) Batman" é pack; "(MCU) Hulk" é variação
+      m = nome.match(/^\[([^\]]{1,14})\]\s*(.+)$/);                                                          // "[K] Kakashi"
+      if (m) { tag = tag || m[1]; nome = m[2]; }
+      m = nome.match(/^(.+?)\s*\[([^\]]{1,14})\]$/);                                                         // "Jett [Falko]"
+      if (m) { tag = tag || m[2]; nome = m[1]; }
+      m = nome.match(/^(.*?)\s*\(([^)]+)\)\s*(.*)$/);                                                     // "Catwoman (Classic)", "Vegeta (GT) SSJ4"
+      if (m) { if (m[1]) { nome = m[1].trim(); versao = (m[2] + " " + m[3]).trim(); } else { nome = (m[3] || m[2]).trim(); versao = m[3] ? m[2] : ""; } }
+      else { m = nome.match(/^(.+?)\s+[–-]\s+(.+)$/); if (m) { nome = m[1]; versao = m[2]; } }              // "Anakin - Episode II"
+      if (!nome || /^\d+$/.test(nome)) return;                                                              // nomes só com número não dizem nada
+      reg.push({ nome: nome, versao: versao, tag: tag, caminho: r.caminho, icone: r.icone, nota: r.nota });
+    });
+    // "Vegeta Namek Sparking Zero" -> variação "Namek Sparking Zero" de "Vegeta" (se "Vegeta" existe na lista)
+    const bases = new Map();
+    reg.forEach(x => { if (!x.versao) bases.set(norm(x.nome), x.nome); });
+    reg.forEach(x => {
+      const w = x.nome.split(/\s+/);
+      for (let k = w.length - 1; k >= 1; k--) {
+        const base = bases.get(norm(w.slice(0, k).join(" ")));
+        if (!base) continue;
+        const resto = w.slice(k).join(" ").replace(/^[-–:]\s*/, ""), n = w.length - k;
+        if (resto && (k >= 2 ? n <= 4 : n <= 5 && PALAVRAS_VAR.test(resto))) { x.nome = base; x.versao = resto + (x.versao ? " (" + x.versao + ")" : ""); break; }
+      }
+    });
+    b.itens = reg.map(x => ({ nome: x.nome, versao: x.versao,
+      universo: universoDe(x.nome, x.caminho + " " + (x.nota || "")) || b.universo || "",
+      nota: x.nota || (x.caminho ? x.caminho.replace(/^models\//i, "").replace(/\/[^/]*$/, "") + (x.tag ? " [" + x.tag + "]" : "") : (x.tag ? "[" + x.tag + "]" : "")),
+      modelo: x.caminho, icone: x.icone }));
+  }
+  ELENCO.forEach(b => { if (b.raw) converterGmod(b); });
+
+  // ---------- monta o banco: jogos (links do pins.js) + personagens + variações ----------
+  const JOGOS = new Map();
+  PINS.forEach(p => { const k = norm(p.jogo); if (!JOGOS.has(k)) JOGOS.set(k, p); });
+
+  const colator = new Intl.Collator("pt-BR");
+  const semLink = new Set(), PERS = [], porNome = new Map();
+  function achar(nomes, uni) {
+    for (const n of nomes) {
+      const l = porNome.get(norm(n));
+      if (l) { const c = l.find(x => !uni || !x.universo || x.universo === uni); if (c) return c; }
+    }
+    return null;
+  }
+  ELENCO.forEach(b => {
+    const g = JOGOS.get(norm(b.jogo));
+    if (!g && !b.link) semLink.add(b.jogo);
+    const link = b.link || (g && g.link) || "", web = (g && g.web) || "", capa = (g && g.capa) || "";
+    (b.itens || []).forEach(it => {
+      const o = typeof it === "string" ? { nome: it } : it, uni = o.universo || b.universo || "";
+      const nomes = [o.nome].concat(o.alias || []);
+      let c = achar(nomes, uni);
+      if (!c) { c = { nome: o.nome, universo: uni, alias: [], aparicoes: [], icone: "", vars: new Map() }; PERS.push(c); }
+      if (!c.universo && uni) c.universo = uni;
+      if (c.nome !== o.nome && norm(c.nome) === norm(o.nome) && (o.nome.match(/[A-Z]/g) || []).length > (c.nome.match(/[A-Z]/g) || []).length) c.nome = o.nome;   // "Lebron James" -> "LeBron James"
+      nomes.forEach(n => {
+        const k = norm(n); let l = porNome.get(k);
+        if (!l) porNome.set(k, l = []);
+        if (!l.includes(c)) l.push(c);
+        if (norm(n) !== norm(c.nome) && !c.alias.includes(n)) c.alias.push(n);
+      });
+      const tipo = o.tipo || b.tipo || "oficial", versao = o.versao || "";
+      if (c.aparicoes.some(a => a.jogo === b.jogo && a.versao === versao && a.tipo === tipo && a.modelo === (o.modelo || ""))) return; // já listado
+      const ap = { jogo: b.jogo, versao: versao, tipo: tipo, nota: o.nota || b.nota || "", modelo: o.modelo || "", link: link, web: web, capa: capa };
+      c.aparicoes.push(ap);
+      let v = c.vars.get(versao);
+      if (!v) { v = { versao: versao, icone: "", aps: [] }; c.vars.set(versao, v); }
+      if (!v.icone && o.icone) v.icone = o.icone;
+      if (!versao && !c.icone && o.icone) c.icone = o.icone;   // retrato do personagem = ícone da versão base
+      v.aps.push(ap);
+    });
+  });
+  let nVariacoes = 0;
+  PERS.forEach(c => {
+    c.nn = norm(c.nome);
+    c.chave = flat([c.nome].concat(c.alias, [c.universo], c.aparicoes.map(a => a.jogo), c.aparicoes.map(a => a.versao)).join(" ")).replace(/ /g, "");
+    c.lista = [...c.vars.values()].sort((a, b) => (a.versao ? 1 : 0) - (b.versao ? 1 : 0));   // base primeiro; o resto na ordem da lista (ex.: maior OVR primeiro)
+    if (!c.icone) { const vi0 = c.lista.find(v => v.icone); if (vi0) c.icone = vi0.icone; }
+    c.temVar = c.lista.length > 1;
+    c.mod = c.aparicoes.every(a => a.tipo === "mod");   // só existe com mod
+    c.multi = new Set(c.aparicoes.map(a => a.jogo)).size > 1;        // aparece em mais de um jogo
+    nVariacoes += c.lista.filter(v => v.versao).length;
+  });
+  PERS.sort((a, b) => colator.compare(a.nome, b.nome));
+  // ---------- fim da montagem ----------
+
+  // ---------- ícone padrão (silhueta + iniciais, cor pelo universo) ----------
+  function cor(txt) { let h = 0; for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) >>> 0; return "hsl(" + (h % 360) + ",42%,36%)"; }
+  function iniciais(n) { const p = n.replace(/[^\p{L}\p{N} ]/gu, "").split(" ").filter(Boolean); return ((p[0] || "?")[0] + (p[1] ? p[1][0] : "")).toUpperCase(); }
+  const cacheIcone = new Map();
+  function iconePadrao(nome, universo) {
+    const k = nome + "|" + universo; let u = cacheIcone.get(k);
+    if (!u) {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + cor(universo || nome) + '"/>' +
+        '<circle cx="32" cy="22" r="11" fill="rgba(255,255,255,.22)"/><path d="M8 64c0-15 11-24 24-24s24 9 24 24z" fill="rgba(255,255,255,.22)"/>' +
+        '<text x="32" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#fff">' + iniciais(nome).replace(/&/g, "&amp;").replace(/</g, "&lt;") + '</text></svg>';
+      u = "data:image/svg+xml;utf8," + encodeURIComponent(svg); cacheIcone.set(k, u);
+    }
+    return u;
+  }
+  // endereço de imagem: link/data: ficam como estão; caminho relativo (spawnicons/...) é codificado pasta por pasta
+  const urlIcone = s => /^(https?:|data:|blob:)/i.test(s) ? s : s.split("/").map(encodeURIComponent).join("/");
+  // grande=true: nos spawnicons tenta primeiro a versão "_128.png" (mais nítida) e cai na normal
+  function img(src, fallback, grande) {
+    const im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.alt = ""; im.draggable = false;
+    const u = urlIcone(src), tent = (grande && /^spawnicons\//i.test(src) && /\.png$/i.test(src)) ? [u.replace(/\.png$/i, "_128.png"), u] : [u];
+    let i = 0;
+    im.onerror = () => { if (i < tent.length) im.src = tent[i++]; else if (fallback) { im.onerror = null; im.src = fallback; } else im.remove(); };
+    im.onerror();
+    return im;
+  }
+  // ---------- ícones personalizados (salvos no navegador, localStorage) ----------
+  const LS_ICO = "unibox_icones_v1";
+  let ICONES = {};
+  try { ICONES = JSON.parse(localStorage.getItem(LS_ICO) || "{}") || {}; } catch (e) { ICONES = {}; }
+  const chaveIco = (c, versao) => norm(c.nome) + "|" + (versao ? norm(versao) : "__base__");
+  function lerIco(k) {
+    const v = ICONES[k];
+    if (!v) return null;
+    if (typeof v === "string" && v[0] === "{") { try { const o = JSON.parse(v); return (o && o.u) ? o : null; } catch (e) { return null; } }
+    return v;
+  }
+  function guardarIco(k, v) {
+    const antes = ICONES[k];
+    if (v === null) delete ICONES[k]; else ICONES[k] = v;
+    try { localStorage.setItem(LS_ICO, JSON.stringify(ICONES)); return true; }
+    catch (e) {
+      if (antes === undefined) delete ICONES[k]; else ICONES[k] = antes;
+      toast("Could not save (browser storage is full) — try a smaller image."); return false;
+    }
+  }
+  const retrato = c => lerIco(chaveIco(c, "")) || c.icone || iconePadrao(c.nome, c.universo);
+  const retratoVar = (c, v) => lerIco(chaveIco(c, v.versao)) || v.icone || (v.versao ? iconePadrao(c.nome, (c.universo || "") + "|" + v.versao) : retrato(c));
+  // <img> do ícone: string = src normal; objeto {u,z,x,y} = imagem exibida com recorte por CSS (site sem CORS)
+  function iconeNo(fonte, fallback, grande) {
+    if (fonte && typeof fonte === "object") {
+      const el = img(fonte.u, fallback, false);
+      el.style.transform = "translate(" + fonte.x * 100 + "%," + fonte.y * 100 + "%) scale(" + fonte.z + ")";
+      return el;
+    }
+    return img(fonte || fallback, fallback, grande);
+  }
+
+  // ---------- editor de ícone ----------
+  let editMode = false, ED = null;
+  const clampT = v => Math.max(-2, Math.min(2, v));
+  function abrirEditor(c, versao) {
+    ED = { c: c, versao: versao || "", zoom: 1, tx: 0, ty: 0, img: null, pronta: false, cors: true, fonte: null };
+    $("modalTit").textContent = "Edit icon — " + c.nome + (ED.versao ? " · " + ED.versao : " · base");
+    $("urlIco").value = ""; $("zoomIco").value = 100;
+    $("modalIco").classList.add("on");
+    const atual = lerIco(chaveIco(c, ED.versao));
+    if (atual) carregarFonte(typeof atual === "object" ? atual.u : atual, atual.z, atual.x, atual.y); else pintarCrop();
+  }
+  function fecharEditor() { ED = null; $("modalIco").classList.remove("on"); }
+  function carregarFonte(src, z, x, y) {
+    if (!src || !ED) return;
+    ED.zoom = Math.min(4, Math.max(1, z || 1)); ED.tx = clampT(x || 0); ED.ty = clampT(y || 0);
+    $("zoomIco").value = Math.round(ED.zoom * 100);
+    ED.img = null; ED.pronta = false; ED.cors = true; ED.fonte = src; pintarCrop();
+    const limpa = /^(data:|blob:)/i.test(src);
+    const im = new Image();
+    if (!limpa) im.crossOrigin = "anonymous";
+    im.onload = () => { if (!ED) return; ED.img = im; ED.cors = true; ED.pronta = true; pintarCrop(); };
+    im.onerror = () => {
+      if (!ED) return;
+      if (limpa) { pintarCrop(); toast("Could not load that image."); return; }
+      const im2 = new Image();   // sem CORS: dá para exibir, mas salvar guarda o recorte como CSS (o site não deixa copiar os pixels)
+      im2.onload = () => { if (!ED) return; ED.img = im2; ED.cors = false; ED.pronta = true; pintarCrop(); };
+      im2.onerror = () => { if (!ED) return; ED.pronta = false; pintarCrop(); toast("Could not load that image (bad or blocked link)."); };
+      im2.src = src;
+    };
+    im.src = src;
+  }
+  function pintarCrop() {
+    const im = $("cropImg"), vz = $("cropVazio");
+    if (!ED || !ED.img) {
+      im.style.display = "none"; vz.style.display = "grid";
+      vz.textContent = ED && ED.fonte ? "Loading image…" : "Drop an image here, paste with Ctrl+V, upload a file or use a link →";
+      return;
+    }
+    vz.style.display = "none"; im.style.display = "block"; im.src = ED.img.src;
+    im.style.transform = "translate(" + ED.tx * 100 + "%," + ED.ty * 100 + "%) scale(" + ED.zoom + ")";
+  }
+  function lerArquivo(f) {
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast("That file is not an image."); return; }
+    const fr = new FileReader();
+    fr.onload = () => carregarFonte(fr.result);
+    fr.readAsDataURL(f);
+  }
+  function aoSoltar(e) {
+    const dt = e.dataTransfer; if (!dt) return;
+    if (dt.files && dt.files.length && /^image\//.test(dt.files[0].type)) { lerArquivo(dt.files[0]); return; }
+    let url = (dt.getData("text/uri-list") || "").split(/\r?\n/).map(s => s.trim()).filter(s => s && s[0] !== "#")[0] || "";
+    if (!url) { const m = (dt.getData("text/html") || "").match(/<img[^>]+src\s*=\s*["']([^"']+)/i); if (m) url = m[1]; }
+    if (!url) url = (dt.getData("text/plain") || "").trim();
+    if (/^(https?:|data:image)/i.test(url)) carregarFonte(url); else toast("Drop an image or an image link.");
+  }
+  function salvarIcone() {
+    if (!ED) return;
+    if (!ED.pronta || !ED.img) { toast("Choose an image first."); return; }
+    const V = $("cropView").clientWidth || 230, S = 256, im = ED.img;
+    let valor;
+    try {
+      const k = Math.max(V / im.naturalWidth, V / im.naturalHeight) * ED.zoom;
+      const sx = ((im.naturalWidth * k - V) / 2 - ED.tx * V) / k, sy = ((im.naturalHeight * k - V) / 2 - ED.ty * V) / k, sw = V / k;
+      const cv = document.createElement("canvas"); cv.width = S; cv.height = S;
+      cv.getContext("2d").drawImage(im, sx, sy, sw, sw, 0, 0, S, S);
+      let d = cv.toDataURL("image/webp", 0.85);
+      if (d.slice(0, 15) !== "data:image/webp") d = cv.toDataURL("image/jpeg", 0.85);
+      valor = d;
+    } catch (e) {   // canvas contaminado (imagem de outro site sem CORS): guarda link + recorte, aplicado por CSS
+      valor = JSON.stringify({ u: ED.img.src, z: +ED.zoom.toFixed(3), x: +ED.tx.toFixed(4), y: +ED.ty.toFixed(4) });
+    }
+    const alvo = ED.c, alvoV = ED.versao, corsOk = ED.cors;
+    if (guardarIco(chaveIco(alvo, alvoV), valor)) {
+      fecharEditor(); atualizarTudo();
+      toast(corsOk ? "Icon saved!" : "Icon saved as link + crop (that site blocks copying the image).");
+    }
+  }
+  function atualizarTudo() { ultimoIni = -1; ultimoFim = -1; desenhar(); pintarCarrossel(); pintarDetalhe(); }
+
+  // ligações do editor
+  $("btnEditar").onclick = () => {
+    editMode = !editMode; document.body.classList.toggle("editando", editMode);
+    ultimoIni = -1; ultimoFim = -1; desenhar();
+    toast(editMode ? "Edit mode ON — click the ✏️ on a character." : "Edit mode off.");
+  };
+  $("btArq").onclick = () => $("arqIco").click();
+  $("arqIco").addEventListener("change", () => { const f = $("arqIco").files[0]; if (f) lerArquivo(f); $("arqIco").value = ""; });
+  $("btUrl").onclick = () => { const u = $("urlIco").value.trim(); if (/^(https?:|data:image)/i.test(u)) carregarFonte(u); else toast("Paste a valid image link (https://…)."); };
+  $("urlIco").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("btUrl").click(); } });
+  $("zoomIco").addEventListener("input", () => { if (!ED || !ED.pronta) return; ED.zoom = Math.min(4, Math.max(1, $("zoomIco").value / 100)); pintarCrop(); });
+  $("btSave").onclick = salvarIcone;
+  $("btReset").onclick = () => { if (!ED) return; guardarIco(chaveIco(ED.c, ED.versao), null); fecharEditor(); atualizarTudo(); toast("Default icon restored."); };
+  $("btCancel").onclick = fecharEditor;
+  $("modalIco").addEventListener("click", e => { if (e.target === $("modalIco")) fecharEditor(); });
+  (function () {   // arrastar para posicionar + roda do mouse = zoom
+    const cv = $("cropView"); let pegou = null;
+    cv.addEventListener("pointerdown", e => {
+      if (!ED || !ED.pronta) return; e.preventDefault();
+      pegou = { x: e.clientX, y: e.clientY, tx: ED.tx, ty: ED.ty };
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      cv.classList.add("arrastando");
+    });
+    cv.addEventListener("pointermove", e => {
+      if (!pegou || !ED) return;
+      const V = cv.clientWidth || 230;
+      ED.tx = clampT(pegou.tx + (e.clientX - pegou.x) / V); ED.ty = clampT(pegou.ty + (e.clientY - pegou.y) / V);
+      pintarCrop();
+    });
+    const soltar = () => { pegou = null; cv.classList.remove("arrastando"); };
+    cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar);
+    cv.addEventListener("wheel", e => {
+      if (!ED || !ED.pronta) return; e.preventDefault();
+      ED.zoom = Math.min(4, Math.max(1, ED.zoom * (e.deltaY < 0 ? 1.08 : 0.93)));
+      $("zoomIco").value = Math.round(ED.zoom * 100); pintarCrop();
+    }, { passive: false });
+  })();
+  document.addEventListener("dragover", e => { if (ED) { e.preventDefault(); $("cropView").classList.add("soltando"); } });
+  document.addEventListener("dragleave", e => { if (ED && !e.relatedTarget) $("cropView").classList.remove("soltando"); });
+  document.addEventListener("drop", e => { if (!ED) return; e.preventDefault(); $("cropView").classList.remove("soltando"); aoSoltar(e); });
+  document.addEventListener("paste", e => {
+    if (!ED) return;
+    const dt = e.clipboardData; if (!dt) return;
+    const it = [...(dt.items || [])].find(i => /^image\//.test(i.type));
+    if (it) { const f = it.getAsFile(); if (f) { e.preventDefault(); lerArquivo(f); return; } }
+    const txt = (dt.getData("text/uri-list") || dt.getData("text/plain") || "").trim();
+    if (/^(https?:|data:image)/i.test(txt)) { e.preventDefault(); carregarFonte(txt); }
+  });
+
+  // ---------- utilidades ----------
+  let tt;
+  function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2400); }
+  function copiar(texto, msg) {
+    const ok = () => toast(msg || "Link copiado!");
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok).catch(fb); else fb();
+    function fb() { const t = document.createElement("textarea"); t.value = texto; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); ok(); }
+  }
+  function abrir(l) { if (/^https?:/i.test(l)) window.open(l, "_blank", "noopener"); else location.href = l; }
+
+  // ---------- filtros e contadores ----------
+  const unis = [...new Set(PERS.map(c => c.universo).filter(Boolean))].sort(colator.compare);
+  const jogos = [...new Set(ELENCO.map(b => b.jogo))].sort(colator.compare);
+  unis.forEach(u => { const o = document.createElement("option"); o.value = u; o.textContent = u; $("fUni").appendChild(o); });
+  jogos.forEach(j => { const o = document.createElement("option"); o.value = j; o.textContent = j; $("fJogo").appendChild(o); });
+  $("nChars").textContent = PERS.length.toLocaleString("pt-BR");
+  $("nVars").textContent = nVariacoes.toLocaleString("pt-BR");
+  $("nTotal").textContent = (PERS.length + nVariacoes).toLocaleString("pt-BR");
+  $("btnGrupo").onclick = () => $("filtros").classList.toggle("on");
+  if (semLink.size) setTimeout(() => toast("Jogos do roster sem link no pins.js: " + [...semLink].slice(0, 3).join(", ") + (semLink.size > 3 ? "…" : "")), 600);
+
+  function filtrar() {
+    const q = $("busca").value.trim(), u = $("fUni").value, j = $("fJogo").value, so = $("fMod").checked;
+    const palavras = flat(q).split(" ").filter(Boolean), qn = norm(q);
+    const r = PERS.filter(c => palavras.every(w => c.chave.includes(w)) && (!u || c.universo === u) &&
+      (!j && !so || c.aparicoes.some(a => (!j || a.jogo === j) && (!so || a.tipo === "mod"))));
+    if (qn) r.sort((a, b) => (b.nn.startsWith(qn) - a.nn.startsWith(qn)) || colator.compare(a.nome, b.nome));
+    return r;
+  }
+
+  // ---------- seleção: carrossel de variações + jogos ----------
+  let sel = null, vi = 0;
+  function pintarCarrossel() {
+    const box = $("slots"); box.innerHTML = "";
+    const L = sel ? sel.lista : [];
+    for (let k = -2; k <= 2; k++) {
+      const v = L[vi + k], s = document.createElement("div");
+      s.className = "slot" + (k === 0 ? " centro" : "") + (v ? "" : " vazio");
+      if (v) { s.appendChild(iconeNo(retratoVar(sel, v), iconePadrao(sel.nome, sel.universo), k === 0)); s.title = v.versao || "Base"; if (k) s.onclick = () => { vi += k; atualizarSelecao(); }; }
+      box.appendChild(s);
+    }
+    $("rotuloVar").textContent = sel ? (sel.lista[vi].versao || (sel.temVar ? "Base" : sel.nome)) : "Pick a character";
+  }
+  function linhaJogo(a) {
+    const r = document.createElement("div"); r.className = "ap";
+    if (a.capa) r.appendChild(img(a.capa));
+    const tx = document.createElement("div"); tx.className = "tx"; tx.textContent = a.jogo;
+    const bd = document.createElement("span"); bd.className = "badge" + (a.tipo === "mod" ? " mod" : ""); bd.textContent = a.tipo === "mod" ? "MOD" : "Official"; tx.appendChild(bd);
+    if (a.nota) { const n = document.createElement("small"); n.textContent = a.nota; tx.appendChild(n); }
+    r.appendChild(tx);
+    const bt = document.createElement("div"); bt.className = "bt";
+    const cp = document.createElement("button"); cp.className = "c"; cp.textContent = "Copy"; cp.disabled = !a.link; cp.onclick = () => copiar(a.link);
+    const ab = document.createElement("button"); ab.textContent = "Open"; ab.disabled = !a.link; ab.onclick = () => abrir(a.link);
+    bt.append(cp, ab);
+    if (a.modelo) { const mb = document.createElement("button"); mb.textContent = "Model"; mb.title = a.modelo; mb.onclick = () => copiar(a.modelo, "Caminho do modelo copiado!"); bt.append(mb); }
+    if (a.web) { const w = document.createElement("button"); w.textContent = "Site"; w.onclick = () => window.open(a.web, "_blank", "noopener"); bt.append(w); }
+    r.appendChild(bt); return r;
+  }
+  function pintarDetalhe() {
+    const p = $("detalhe"); p.innerHTML = "";
+    if (!sel) { p.style.display = "none"; $("irMapa").href = "index.html"; return; }
+    const v = sel.lista[vi];
+    p.style.display = "block";
+    const cab = document.createElement("div"); cab.className = "cab";
+    const h = document.createElement("h2"); h.textContent = sel.nome + (v.versao ? " · " + v.versao : ""); cab.appendChild(h);
+    if (sel.universo) { const s = document.createElement("span"); s.className = "uni"; s.textContent = sel.universo; cab.appendChild(s); }
+    const eb = document.createElement("button"); eb.className = "btEditIco"; eb.textContent = "✏ Icon"; eb.title = "Edit this icon (upload, paste, link or drag an image)"; eb.onclick = () => abrirEditor(sel, v.versao); cab.appendChild(eb);
+    p.appendChild(cab);
+    if (sel.alias.length) { const a = document.createElement("div"); a.className = "alias"; a.textContent = "also: " + sel.alias.slice(0, 8).join(", "); p.appendChild(a); }
+    v.aps.forEach(a => p.appendChild(linhaJogo(a)));
+    // "Search in unibox map": abre o mapa já no primeiro jogo desta variação
+    $("irMapa").href = "index.html?q=" + encodeURIComponent(v.aps[0].jogo);
+  }
+  function atualizarSelecao() { vi = Math.max(0, Math.min(vi, sel ? sel.lista.length - 1 : 0)); pintarCarrossel(); pintarDetalhe(); ultimoIni = -1; desenhar(); }
+  function escolher(c) { sel = c; vi = 0; atualizarSelecao(); }
+
+  // ---------- grade virtual (só desenha as linhas visíveis) ----------
+  const CW = 72, CH = 96;
+  let itens = [], cols = 1, total = 0, ultimoIni = -1, ultimoFim = -1;
+  function celula(c) {
+    const d = document.createElement("div");
+    if (!c) { d.className = "cel vazio"; d.innerHTML = '<div class="nome"></div><div class="av"></div>'; return d; }
+    d.className = "cel" + (c === sel ? " sel" : ""); d.title = c.nome + (c.universo ? " — " + c.universo : "");
+    const nm = document.createElement("div"); nm.className = "nome"; nm.textContent = c.nome; d.appendChild(nm);
+    const av = document.createElement("div"); av.className = "av"; av.appendChild(iconeNo(retrato(c), iconePadrao(c.nome, c.universo))); d.appendChild(av);
+    if (c.multi) { const s = document.createElement("span"); s.className = "selo jog"; s.textContent = "▷"; d.appendChild(s); }
+    if (c.mod) { const s = document.createElement("span"); s.className = "selo mod"; s.textContent = "🛠"; d.appendChild(s); }
+    if (c.temVar) { const s = document.createElement("span"); s.className = "selo var"; s.textContent = "+"; d.appendChild(s); }
+    if (editMode) { const lp = document.createElement("span"); lp.className = "lapis"; lp.textContent = "✏"; lp.title = "Edit icon"; lp.onclick = e => { e.stopPropagation(); abrirEditor(c, ""); }; d.appendChild(lp); }
+    d.onclick = () => escolher(c);
+    return d;
+  }
+  function desenhar() {
+    const g = $("grade"), linhas = total / cols;
+    const l0 = Math.min(Math.max(0, linhas - 1), Math.max(0, Math.floor(g.scrollTop / CH) - 2)), l1 = Math.min(linhas, Math.ceil((g.scrollTop + g.clientHeight) / CH) + 2);
+    if (l0 === ultimoIni && l1 === ultimoFim) return;
+    ultimoIni = l0; ultimoFim = l1;
+    const j = $("janela"), frag = document.createDocumentFragment();
+    for (let i = l0 * cols; i < l1 * cols; i++) frag.appendChild(celula(itens[i]));
+    j.style.top = l0 * CH + "px"; j.style.gridTemplateColumns = "repeat(" + cols + "," + CW + "px)"; j.style.gridAutoRows = CH + "px";
+    j.innerHTML = ""; j.appendChild(frag);
+  }
+  function layout() {
+    const g = $("grade");
+    cols = Math.max(1, Math.floor(g.clientWidth / CW));
+    const minimo = cols * Math.max(5, Math.ceil(g.clientHeight / CH));        // preenche a tela com círculos vazios, como no design
+    total = Math.max(minimo, Math.ceil(itens.length / cols) * cols);
+    $("espaco").style.height = (total / cols) * CH + "px";
+    ultimoIni = -1; desenhar(); atualizarBarra();
+  }
+  function render() {
+    itens = filtrar(); $("grade").scrollTop = 0;
+    $("contagem").textContent = itens.length === PERS.length ? "" : itens.length.toLocaleString("pt-BR") + " shown";
+    layout();
+  }
+
+  // ---------- barra de rolagem própria ----------
+  function atualizarBarra() {
+    const g = $("grade"), tr = $("trilho"), th = $("polegar"), sh = g.scrollHeight, ch = g.clientHeight, th0 = tr.clientHeight;
+    if (sh <= ch + 1) { th.style.display = "none"; return; }
+    th.style.display = "";
+    const tam = Math.max(30, th0 * ch / sh);
+    th.style.height = tam + "px"; th.style.top = (g.scrollTop / (sh - ch)) * (th0 - tam) + "px";
+  }
+  let raf = 0;
+  $("grade").addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; desenhar(); atualizarBarra(); }); });
+  $("sobe").onclick = () => $("grade").scrollBy({ top: -CH * 2, behavior: "smooth" });
+  $("desce").onclick = () => $("grade").scrollBy({ top: CH * 2, behavior: "smooth" });
+  $("polegar").onpointerdown = e => {
+    e.preventDefault(); const th = $("polegar"), g = $("grade"), y0 = e.clientY, s0 = g.scrollTop; th.setPointerCapture(e.pointerId); th.style.cursor = "grabbing";
+    th.onpointermove = ev => { const livre = Math.max(1, $("trilho").clientHeight - th.offsetHeight); g.scrollTop = s0 + (ev.clientY - y0) * (g.scrollHeight - g.clientHeight) / livre; };
+    th.onpointerup = () => { th.onpointermove = null; th.onpointerup = null; th.style.cursor = ""; };
+  };
+  $("trilho").onpointerdown = e => {
+    if (e.target === $("polegar")) return;
+    const r = $("trilho").getBoundingClientRect(), g = $("grade"); g.scrollTop = (e.clientY - r.top) / r.height * (g.scrollHeight - g.clientHeight);
+  };
+  if (window.ResizeObserver) new ResizeObserver(() => layout()).observe($("grade")); else addEventListener("resize", layout);
+
+  // ---------- entradas ----------
+  let deb = null;
+  $("busca").addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(render, 120); });
+  ["fUni", "fJogo", "fMod"].forEach(id => $(id).addEventListener("change", render));
+  $("carrossel").addEventListener("wheel", e => { if (!sel) return; e.preventDefault(); vi += e.deltaY > 0 ? 1 : -1; atualizarSelecao(); }, { passive: false });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && ED) { fecharEditor(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); $("busca").focus(); $("busca").select(); return; }
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key === "ArrowRight" && sel) { vi++; atualizarSelecao(); }
+    if (e.key === "ArrowLeft" && sel) { vi--; atualizarSelecao(); }
+    if (e.key === "Escape" && sel) { sel = null; atualizarSelecao(); }
+  });
+
+  pintarCarrossel(); pintarDetalhe(); render();
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

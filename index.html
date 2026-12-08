@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unibox Map</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="icon" href="favicontransparent.png">
+
 <style>
   :root { --bg:#0f1117; --painel:#1a1d27; --borda:#2c3142; --texto:#e8eaf2; --suave:#9aa1b5; --acento:#7c5cff; }
   * { box-sizing: border-box; }
@@ -61,11 +63,19 @@
     background: var(--acento); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px;
     opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; text-align: center; }
   #toast.on { opacity: 1; }
+
+    #btnHub { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); color: var(--texto);
+    border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; font-size: 14px;
+    font-family: inherit; text-decoration: none; white-space: nowrap; }
+  #btnHub:hover { border-color: var(--acento); background: #141824; }
 </style>
 </head>
 <body>
 
 <div id="barra">
+  
+  <a id="btnHub" href="hub.html" title="Back to the Hub">← Hub</a>
+
   <strong>🌌 Unibox Map</strong>
   <select id="seletorMapa" title="Escolher mapa"></select>
   <div id="buscaBox">

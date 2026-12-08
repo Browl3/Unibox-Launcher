@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unibox Imergin — Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicontransparent.png">
+<style>
+  :root {
+    --bg: #222;
+    --card-bg: #8a4fff;
+    --card-hover: #9b66ff;
+    --label-bg: #0095ff;
+    --label-wip-bg: #5a5a5a;
+    --amar: #ffcf2e;
+    --lar: #ff9f1a;
+    --verm: #c40000;
+    --texto: #f2f2f2;
+    --border: #0d0d0d;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--texto);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  #app {
+    max-width: 1280px;
+    width: 100%;
+    margin: auto;
+    padding: 32px 24px 48px;
+    text-align: center;
+  }
+  h1 {
+    margin: 0 0 10px;
+    color: var(--amar);
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .sub {
+    color: #a9a9a9;
+    font-size: 14px;
+    margin-bottom: 42px;
+  }
+
+  /* Grid of the 6 category cards matching the mockup */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 24px;
+    justify-items: center;
+    align-items: start;
+  }
+  .item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+    width: 100%;
+    max-width: 190px;
+    transition: transform 0.18s ease;
+  }
+  .item:hover {
+    transform: translateY(-6px);
+  }
+  .tag {
+    background: var(--label-bg);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 5px 16px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 10px rgba(0, 149, 255, 0.35);
+    white-space: nowrap;
+  }
+  .item.wip .tag {
+    background: var(--label-wip-bg);
+    color: #e0e0e0;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  }
+  .box {
+    width: 168px;
+    height: 168px;
+    background: var(--card-bg);
+    border: 4px solid var(--border);
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .item:hover .box {
+    background: var(--card-hover);
+    border-color: var(--amar);
+    box-shadow: 0 10px 26px rgba(255, 207, 46, 0.25);
+  }
+  .box svg {
+    width: 112px;
+    height: 112px;
+    display: block;
+  }
+  .status {
+    margin-top: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--amar);
+    opacity: 0.85;
+  }
+  .item.wip .status {
+    color: #888;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>Unibox Imergin</h1>
+  <div class="sub">Select a module to explore the universe</div>
+
+  <div class="grid">
+    <!-- 1. Bio (Roster) -> roster.html -->
+    <a class="item" href="roster.html">
+      <span class="tag">Bio</span>
+      <div class="box">
+        <!-- DNA Helix Icon -->
+        <svg viewBox="0 0 100 100" fill="none" stroke="#0d0d0d" stroke-width="6.5" stroke-linecap="round">
+          <path d="M30 12 C30 38, 70 38, 70 50 C70 62, 30 62, 30 88"/>
+          <path d="M70 12 C70 38, 30 38, 30 50 C30 62, 70 62, 70 88"/>
+          <line x1="35" y1="22" x2="65" y2="22"/>
+          <line x1="40" y1="34" x2="60" y2="34"/>
+          <line x1="40" y1="66" x2="60" y2="66"/>
+          <line x1="35" y1="78" x2="65" y2="78"/>
+        </svg>
+      </div>
+      <span class="status">Open Roster</span>
+    </a>
+
+    <!-- 2. Habilities -->
+    <a class="item wip" href="placeholder.html?page=Habilities">
+      <span class="tag">Habilities</span>
+      <div class="box">
+        <!-- Superhero Crest / Emblem Icon -->
+        <svg viewBox="0 0 100 100" fill="none" stroke="#0d0d0d" stroke-width="6" stroke-linejoin="round">
+          <polygon points="24,18 76,18 92,40 50,86 8,40"/>
+          <path d="M64 31 C54 24, 34 26, 34 38 C34 49, 66 47, 66 59 C66 71, 43 73, 33 65" stroke-width="7.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="status">Coming soon</span>
+    </a>
+
+    <!-- 3. Map/Environment -> index.html -->
+    <a class="item" href="index.html">
+      <span class="tag">Map/Environment</span>
+      <div class="box">
+        <!-- Half-Globe Landscape Icon -->
+        <svg viewBox="0 0 100 100" fill="none" stroke="#0d0d0d" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Cloud & Birds -->
+          <path d="M18 28 a7 7 0 0 1 13 -3 a6 6 0 0 1 9 6 h-20 a5 5 0 0 1 -2 -3z"/>
+          <path d="M47 21 q3 -3 5 0 q2 -3 5 0" stroke-width="3.5"/>
+          <path d="M55 29 q2 -2 4 0 q2 -2 4 0" stroke-width="3.5"/>
+          <!-- Mountains -->
+          <polyline points="14,50 28,33 41,50"/>
+          <polyline points="32,50 42,38 52,50"/>
+          <!-- Trees -->
+          <line x1="65" y1="50" x2="65" y2="41"/>
+          <circle cx="65" cy="34" r="8"/>
+          <line x1="81" y1="50" x2="81" y2="39"/>
+          <circle cx="81" cy="31" r="9"/>
+          <!-- Horizon & Hemisphere -->
+          <line x1="10" y1="50" x2="90" y2="50"/>
+          <path d="M12 50 A38 38 0 0 0 88 50"/>
+          <path d="M42 50 C46 62, 62 64, 58 84"/>
+          <path d="M72 50 C76 60, 70 68, 75 78"/>
+        </svg>
+      </div>
+      <span class="status">Open Map</span>
+    </a>
+
+    <!-- 4. Entities -->
+    <a class="item wip" href="placeholder.html?page=Entities">
+      <span class="tag">Entities</span>
+      <div class="box">
+        <!-- 3D Hexagon Cube Icon -->
+        <svg viewBox="0 0 100 100" fill="none" stroke="#0d0d0d" stroke-width="5.2" stroke-linejoin="round">
+          <polygon points="50,12 83,31 83,69 50,88 17,69 17,31"/>
+          <polygon points="50,33 65,41.5 65,58.5 50,67 35,58.5 35,41.5" fill="#0d0d0d"/>
+          <line x1="50" y1="12" x2="50" y2="33"/>
+          <line x1="83" y1="31" x2="65" y2="41.5"/>
+          <line x1="83" y1="69" x2="65" y2="58.5"/>
+          <line x1="50" y1="88" x2="50" y2="67"/>
+          <line x1="17" y1="69" x2="35" y2="58.5"/>
+          <line x1="17" y1="31" x2="35" y2="41.5"/>
+        </svg>
+      </div>
+      <span class="status">Coming soon</span>
+    </a>
+
+    <!-- 5. Gamemodes -->
+    <a class="item wip" href="placeholder.html?page=Gamemodes">
+      <span class="tag">Gamemodes</span>
+      <div class="box">
+        <!-- Dice + Funnel Icon -->
+        <svg viewBox="0 0 100 100" fill="none" stroke="#0d0d0d" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Isometric Die -->
+          <polygon points="36,24 62,38 36,52 10,38"/>
+          <polyline points="10,38 10,68 36,82 36,52"/>
+          <line x1="62" y1="38" x2="62" y2="50"/>
+          <circle cx="25" cy="38" r="2.2" fill="#0d0d0d"/>
+          <circle cx="36" cy="38" r="2.2" fill="#0d0d0d"/>
+          <circle cx="47" cy="38" r="2.2" fill="#0d0d0d"/>
+          <circle cx="23" cy="59" r="2.5" fill="#0d0d0d"/>
+          <!-- Front Die -->
+          <rect x="44" y="50" width="38" height="38" rx="6" fill="#8a4fff"/>
+          <circle cx="54" cy="60" r="2.4" fill="#0d0d0d"/>
+          <circle cx="63" cy="69" r="2.4" fill="#0d0d0d"/>
+          <circle cx="72" cy="78" r="2.4" fill="#0d0d0d"/>
+          <!-- Filter Funnel -->
+          <polygon points="68,14 92,14 82,27 82,39 78,36 78,27" fill="#0d0d0d"/>
+        </svg>
+      </div>
+      <span class="status">Coming soon</span>
+    </a>
+
+    <!-- 6. Saves -->
+    <a class="item wip" href="placeholder.html?page=Saves">
+      <span class="tag">Saves</span>
+      <div class="box">
+        <!-- Floppy Disk Icon -->
+        <svg viewBox="0 0 100 100" fill="none" stroke="#0d0d0d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 16 H70 L84 30 V84 H18 Z"/>
+          <path d="M32 16 V42 H64 V16"/>
+          <line x1="54" y1="24" x2="54" y2="34"/>
+          <path d="M30 84 V56 H70 V84"/>
+        </svg>
+      </div>
+      <span class="status">Coming soon</span>
+    </a>
+  </div>
+</div>
+</body>
+</html>

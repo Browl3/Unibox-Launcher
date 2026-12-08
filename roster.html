@@ -7,6 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;800&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicontransparent.png">
+
+
+<!-- 
+  VERSAO STYLE v1.0.0, Antes do Gemini / NOMES encima dos icones
+--> 
+<!-- 
+
 <style>
   :root { --bg:#222; --amar:#ffcf2e; --lar:#ff9f1a; --verm:#c40000; --vermclaro:#ff3b30; --tinto:#3a1a18; --texto:#f2f2f2; --suave:#a9a9a9; --mod:#ff5a36; --ok:#2fb344; }
   * { box-sizing: border-box; }
@@ -89,11 +97,275 @@
   #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--amar); color: #1a1a1a; font-weight: 700;
     padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
   #toast.on { opacity: 1; }
+
+  /* botão + modo de edição de ícones */
+  #btnEditar { background: #181818; color: var(--texto); border: 2px solid var(--lar); border-radius: 10px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  #btnEditar:hover { border-color: var(--amar); }
+  body.editando #btnEditar { background: var(--lar); color: #1a1a1a; font-weight: 700; }
+  .lapis { position: absolute; left: 6px; top: 64px; width: 20px; height: 20px; border-radius: 50%; background: var(--amar); color: #1a1a1a;
+    font-size: 10px; display: none; place-items: center; z-index: 3; border: 1px solid #222; }
+  body.editando .cel:not(.vazio) .lapis { display: grid; }
+  .btEditIco { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .btEditIco:hover { border-color: var(--amar); }
+
+  /* editor de ícone */
+  #modalIco { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 100; align-items: center; justify-content: center; }
+  #modalIco.on { display: flex; }
+  #modalBox { background: #2b2b2b; border: 1px solid #555; border-radius: 14px; padding: 16px; width: min(600px, 94vw); }
+  #modalTit { color: var(--amar); font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: 18px; margin-bottom: 12px; }
+  #modalArea { display: flex; gap: 14px; }
+  #cropView { position: relative; width: 230px; height: 230px; flex: none; border: 2px dashed #777; border-radius: 12px; overflow: hidden;
+    background: #181818; touch-action: none; cursor: grab; }
+  #cropView.arrastando { cursor: grabbing; }
+  #cropView.soltando { border-color: var(--amar); }
+  #cropImg { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: center; }
+  #cropVazio { position: absolute; inset: 0; display: grid; place-items: center; color: var(--suave); font-size: 12px; text-align: center; padding: 16px; line-height: 1.5; }
+  #modalLado { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .mBt { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 10px; font-size: 13px; cursor: pointer; }
+  .mBt:hover { border-color: var(--amar); }
+  .mBt.principal { background: var(--amar); color: #1a1a1a; border-color: var(--amar); font-weight: 700; }
+  .mBt.perigo { color: var(--vermclaro); }
+  .mRow { display: flex; gap: 6px; }
+  .mRow input { flex: 1; min-width: 0; background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 9px; font-size: 13px; }
+  .mAjuda { color: var(--suave); font-size: 11px; line-height: 1.5; }
+  .mZoom { color: var(--suave); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .mZoom input { flex: 1; }
+  .mBts { display: flex; gap: 6px; margin-top: auto; align-items: center; }
+  @media (max-width: 560px) { #modalArea { flex-direction: column; align-items: center; } }
   @media (max-width: 760px) { #linha { grid-template-columns: 1fr; justify-items: center; } #irMapa { justify-self: center; } }
+
+  /* preenchimento automático de ícones */
+  #btnAuto { background: #181818; color: var(--texto); border: 2px solid var(--lar); border-radius: 10px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  #btnAuto:hover { border-color: var(--amar); }
+  #modalAuto { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 100; align-items: center; justify-content: center; }
+  #modalAuto.on { display: flex; }
+  #autoBox { background: #2b2b2b; border: 1px solid #555; border-radius: 14px; padding: 16px; width: min(820px, 96vw); max-height: 92vh; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+  #autoBox select, #autoBox textarea { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 9px; font-size: 13px; font-family: inherit; }
+  .autoOpc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--texto); }
+  .autoOpc label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  #autoProg { color: var(--amar); font-size: 13px; }
+  #autoBarra { height: 6px; background: #181818; border-radius: 4px; overflow: hidden; }
+  #autoBarra i { display: block; height: 100%; width: 0; background: var(--amar); transition: width .2s; }
+  #autoRes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; max-height: 38vh; overflow: auto; padding: 2px; }
+  .prop { display: flex; gap: 8px; align-items: center; background: #222; border: 1px solid #444; border-radius: 10px; padding: 6px 8px; font-size: 12px; cursor: pointer; }
+  .prop.off { opacity: .35; }
+  .prop img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--verm); flex: none; background: #181818; }
+  .prop b { display: block; font-size: 12px; line-height: 1.2; }
+  .prop span { color: var(--suave); font-size: 10.5px; line-height: 1.25; display: block; }
+  #autoLista { width: 100%; height: 110px; margin-top: 6px; }
+  #autoBox details { border: 1px solid #444; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  #autoBox summary { cursor: pointer; color: var(--amar); }
 </style>
+-->
+
+<!-- // Versao Syle v2.0.0,  depois do Gemini / NOMES embaixo dos icones -->
+
+<style>
+  :root { --bg:#222; --amar:#ffcf2e; --lar:#ff9f1a; --verm:#c40000; --vermclaro:#ff3b30; --tinto:#3a1a18; --texto:#f2f2f2; --suave:#a9a9a9; --mod:#ff5a36; --ok:#2fb344; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--texto); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #app { max-width: 1400px; margin: 0 auto; padding: 18px 22px 26px; }
+  h1 { margin: 6px 0 14px; text-align: center; color: var(--amar); font-size: clamp(30px, 5vw, 48px); font-weight: 800; }
+  button, input, select { font-family: inherit; }
+
+  /* linha de cima: carrossel de variações + busca no mapa */
+  #linha { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 12px; min-height: 130px; }
+  .leg { color: var(--amar); text-align: center; font-size: 12px; font-weight: 500; margin-bottom: 8px; }
+  #slots { display: flex; justify-content: center; align-items: center; height: 84px; }
+  .slot { width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--verm); margin-left: -9px; overflow: hidden; background: #181818; flex: none; cursor: pointer; }
+  .slot:first-child { margin-left: 0; }
+  .slot.vazio { cursor: default; }
+  .slot.centro { width: 82px; height: 82px; border-width: 4px; z-index: 2; border-color: var(--vermclaro); box-shadow: 0 0 14px rgba(255,59,48,.55); }
+  .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #rotuloVar { text-align: center; color: var(--amar); font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: 13px; min-height: 18px; margin-top: 6px; }
+  #irMapa { justify-self: end; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
+  #irMapa .leg { font-size: 17px; margin-bottom: 6px; }
+  #irMapa .par { display: flex; align-items: center; gap: 10px; }
+  .globo { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; font-size: 46px;
+    background: radial-gradient(circle at 35% 30%, #4a7aa8, #14263d 70%); box-shadow: 0 0 18px rgba(90,150,210,.45); }
+  #irMapa:hover .globo { box-shadow: 0 0 26px rgba(120,180,240,.8); }
+
+  /* barra de busca + contadores */
+  #ferr { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; flex-wrap: wrap; }
+  #busca { width: 250px; max-width: 100%; background: #181818; color: var(--texto); border: 2px solid var(--lar); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+  .chip { background: var(--amar); color: #1a1a1a; border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 500; }
+  .chip b { font-size: 17px; font-weight: 800; margin-right: 4px; }
+  #btnGrupo { background: none; border: 0; cursor: pointer; padding: 0; line-height: 0; }
+  #contagem { color: var(--suave); font-size: 12px; margin-left: auto; }
+  #filtros { display: none; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  #filtros.on { display: flex; }
+  #filtros select { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 9px; max-width: 230px; }
+  #filtros label { color: var(--suave); font-size: 13px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+
+  /* painel de detalhes (jogos da variação escolhida) */
+  #detalhe { display: none; background: #2b2b2b; border: 1px solid #444; border-radius: 12px; padding: 12px 14px; margin: 6px 0 12px; }
+  #detalhe .cab { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  #detalhe h2 { margin: 0; font-family: Merriweather, Georgia, serif; color: var(--amar); font-size: 20px; }
+  .uni { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #444; color: #ddd; }
+  .alias { color: var(--suave); font-size: 12px; margin-top: 3px; }
+  .ap { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #444; margin-top: 8px; }
+  .ap img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: #181818; flex: none; }
+  .ap .tx { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; }
+  .ap .tx small { display: block; color: var(--suave); font-size: 12px; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: 6px; color: #fff; background: #5a6bff; vertical-align: middle; }
+  .badge.mod { background: var(--mod); }
+  .bt { display: flex; gap: 4px; flex: none; }
+  .bt button { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+  .bt button:hover:not(:disabled) { border-color: var(--amar); }
+  .bt button:disabled { opacity: .35; cursor: not-allowed; }
+  .bt .c { background: var(--amar); color: #1a1a1a; border-color: var(--amar); font-weight: 700; }
+
+  /* palco: grade virtual + barra de rolagem própria */
+  #palco { display: flex; height: max(420px, 62vh); }
+  #grade { position: relative; flex: 1; overflow-y: scroll; scrollbar-width: none; }
+  #grade::-webkit-scrollbar { display: none; }
+  #espaco { position: relative; width: 100%; }
+  #janela { position: absolute; left: 0; right: 0; display: grid; justify-content: center; }
+  
+  /* --- ALTERAÇÃO AQUI: layout do card do personagem --- */
+  .cel { width: 72px; height: 100px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; cursor: pointer; }
+  
+  .cel .av { width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--verm); overflow: hidden; background: #181818; margin-top: 0; order: -1; }
+  .cel .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  
+  .cel .nome { height: 24px; width: 70px; font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: 9px; line-height: 11px; color: var(--amar);
+    text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; margin-top: 5px; order: 1; }
+  /* ------------------------------------------------ */
+
+  .cel:not(.vazio):hover .av { border-color: var(--vermclaro); transform: scale(1.07); }
+  .cel.sel .av { border-color: #fff; box-shadow: 0 0 0 3px var(--vermclaro), 0 0 14px var(--vermclaro); }
+  .cel.vazio { cursor: default; } .cel.vazio .nome { visibility: hidden; }
+  
+  /* Ajuste na posição dos selos por causa da troca de lugar */
+  .selo { position: absolute; font-size: 10px; line-height: 1; pointer-events: none; }
+  .selo.jog { left: 4px; top: 0; color: var(--amar); font-size: 11px; }
+  .selo.mod { right: 3px; top: -1px; }
+  .selo.var { right: 5px; top: 44px; width: 14px; height: 14px; border-radius: 50%; background: var(--ok); color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center; border: 1px solid #222; }
+  
+  #rolagem { width: 34px; margin-left: 10px; background: var(--tinto); display: flex; flex-direction: column; align-items: center; padding: 6px 0; gap: 6px; border-radius: 4px; }
+  #rolagem button { width: 26px; height: 26px; background: #151515; color: #ddd; border: 2px solid #777; border-radius: 4px; cursor: pointer; font-size: 11px; padding: 0; }
+  #rolagem button:hover { border-color: var(--amar); color: var(--amar); }
+  #trilho { position: relative; flex: 1; width: 26px; border-radius: 4px; background: #1b0d0c; }
+  #polegar { position: absolute; left: 0; right: 0; background: #151515; border: 2px solid #888; border-radius: 4px; cursor: grab; touch-action: none; }
+  #vazioMsg { color: var(--suave); text-align: center; padding: 40px 10px; }
+  #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--amar); color: #1a1a1a; font-weight: 700;
+    padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50; }
+  #toast.on { opacity: 1; }
+
+  /* botão + modo de edição de ícones */
+  #btnEditar { background: #181818; color: var(--texto); border: 2px solid var(--lar); border-radius: 10px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  #btnEditar:hover { border-color: var(--amar); }
+  body.editando #btnEditar { background: var(--lar); color: #1a1a1a; font-weight: 700; }
+  
+  /* Ajuste na posição do lápis de edição */
+  .lapis { position: absolute; left: 4px; top: 44px; width: 20px; height: 20px; border-radius: 50%; background: var(--amar); color: #1a1a1a;
+    font-size: 10px; display: none; place-items: center; z-index: 3; border: 1px solid #222; }
+    
+  body.editando .cel:not(.vazio) .lapis { display: grid; }
+  .btEditIco { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  .btEditIco:hover { border-color: var(--amar); }
+
+  /* editor de ícone */
+  #modalIco { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 100; align-items: center; justify-content: center; }
+  #modalIco.on { display: flex; }
+  #modalBox { background: #2b2b2b; border: 1px solid #555; border-radius: 14px; padding: 16px; width: min(600px, 94vw); }
+  #modalTit { color: var(--amar); font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: 18px; margin-bottom: 12px; }
+  #modalArea { display: flex; gap: 14px; }
+  #cropView { position: relative; width: 230px; height: 230px; flex: none; border: 2px dashed #777; border-radius: 12px; overflow: hidden;
+    background: #181818; touch-action: none; cursor: grab; }
+  #cropView.arrastando { cursor: grabbing; }
+  #cropView.soltando { border-color: var(--amar); }
+  #cropImg { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: center; }
+  #cropVazio { position: absolute; inset: 0; display: grid; place-items: center; color: var(--suave); font-size: 12px; text-align: center; padding: 16px; line-height: 1.5; }
+  #modalLado { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .mBt { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 10px; font-size: 13px; cursor: pointer; }
+  .mBt:hover { border-color: var(--amar); }
+  .mBt.principal { background: var(--amar); color: #1a1a1a; border-color: var(--amar); font-weight: 700; }
+  .mBt.perigo { color: var(--vermclaro); }
+  .mRow { display: flex; gap: 6px; }
+  .mRow input { flex: 1; min-width: 0; background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 9px; font-size: 13px; }
+  .mAjuda { color: var(--suave); font-size: 11px; line-height: 1.5; }
+  .mZoom { color: var(--suave); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .mZoom input { flex: 1; }
+  .mBts { display: flex; gap: 6px; margin-top: auto; align-items: center; }
+  @media (max-width: 560px) { #modalArea { flex-direction: column; align-items: center; } }
+  @media (max-width: 760px) { #linha { grid-template-columns: 1fr; justify-items: center; } #irMapa { justify-self: center; } }
+
+  /* preenchimento automático de ícones */
+  #btnAuto { background: #181818; color: var(--texto); border: 2px solid var(--lar); border-radius: 10px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  #btnAuto:hover { border-color: var(--amar); }
+  #modalAuto { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 100; align-items: center; justify-content: center; }
+  #modalAuto.on { display: flex; }
+  #autoBox { background: #2b2b2b; border: 1px solid #555; border-radius: 14px; padding: 16px; width: min(820px, 96vw); max-height: 92vh; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+  #autoBox select, #autoBox textarea { background: #181818; color: var(--texto); border: 1px solid #555; border-radius: 8px; padding: 7px 9px; font-size: 13px; font-family: inherit; }
+  .autoOpc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--texto); }
+  .autoOpc label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  #autoProg { color: var(--amar); font-size: 13px; }
+  #autoBarra { height: 6px; background: #181818; border-radius: 4px; overflow: hidden; }
+  #autoBarra i { display: block; height: 100%; width: 0; background: var(--amar); transition: width .2s; }
+  #autoRes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; max-height: 38vh; overflow: auto; padding: 2px; }
+  .prop { display: flex; gap: 8px; align-items: center; background: #222; border: 1px solid #444; border-radius: 10px; padding: 6px 8px; font-size: 12px; cursor: pointer; }
+  .prop.off { opacity: .35; }
+  .prop img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--verm); flex: none; background: #181818; }
+  .prop b { display: block; font-size: 12px; line-height: 1.2; }
+  .prop span { color: var(--suave); font-size: 10.5px; line-height: 1.25; display: block; }
+  #autoLista { width: 100%; height: 110px; margin-top: 6px; }
+  #autoBox details { border: 1px solid #444; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  #autoBox summary { cursor: pointer; color: var(--amar); }
+
+  /* botão voltar ao hub */
+  
+  /* canto superior esquerdo: voltar ao hub + exportar roster */
+  #topLeft { position: fixed; top: 14px; left: 14px; z-index: 60; display: flex; align-items: center; gap: 6px; }
+  #btnHub { display: inline-flex; align-items: center; gap: 6px; background: #181818; color: var(--amar);
+    border: 2px solid var(--lar); border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600;
+    text-decoration: none; }
+  #btnHub:hover { border-color: var(--amar); background: #2b2b2b; }
+  #btnExport { width: 38px; height: 38px; display: grid; place-items: center; background: #181818; color: var(--amar);
+    border: 2px solid var(--lar); border-radius: 10px; padding: 0; font-size: 16px; line-height: 1; cursor: pointer; }
+  #btnExport:hover { border-color: var(--amar); background: #2b2b2b; }
+  #menuExport { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 61;
+    background: #181818; border: 2px solid var(--lar); border-radius: 10px; padding: 4px; min-width: 90px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.5); flex-direction: column; }
+  #menuExport.on { display: flex; }
+  #menuExport button { background: transparent; color: var(--texto); border: 0; padding: 7px 12px;
+    text-align: left; font-size: 13px; cursor: pointer; border-radius: 6px; }
+  #menuExport button:hover { background: #2b2b2b; color: var(--amar); }
+  @media (max-width: 760px) {
+    #topLeft { top: 8px; left: 8px; }
+    #btnHub { padding: 6px 10px; font-size: 13px; }
+    #app { padding-top: 56px; }
+  }
+
+
+
+   /* exportar o roster */ /* Added by gemini  */
+  #btnExport { background:#181818; color:var(--texto); border:2px solid var(--lar); border-radius:10px; padding:8px 12px; font-size:14px; cursor:pointer; }
+  #btnExport:hover { border-color:var(--amar); }
+  #expFmt { background:#181818; color:var(--texto); border:1px solid #555; border-radius:8px; padding:7px 9px; font-size:13px; }
+
+
+</style>
+
+
+
 </head>
 <body>
+
+  
+  <div id="topLeft">
+  <a id="btnHub" href="hub.html" title="Back to the Hub">← Hub</a>
+  <button id="btnExport" title="Export roster (JSON / TXT / CSV)" aria-haspopup="true">⤓</button>
+  <div id="menuExport" role="menu">
+    <button data-fmt="json" role="menuitem">JSON</button>
+    <button data-fmt="txt"  role="menuitem">TXT</button>
+    <button data-fmt="csv"  role="menuitem">CSV</button>
+  </div>
+  </div>
+
+  
 <div id="app">
+  <!-- ...rest unchanged... -->
   <h1>Unibox Imergin Roster</h1>
 
   <div id="linha">
@@ -121,6 +393,8 @@
     <button id="btnGrupo" title="Filtros (universo, jogo, só mods)">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="#ffb21a"><circle cx="12" cy="7" r="3.4"/><path d="M5.5 20c0-4 3-6.4 6.5-6.4s6.5 2.4 6.5 6.4z"/><circle cx="4.6" cy="9.4" r="2.3"/><circle cx="19.4" cy="9.4" r="2.3"/></svg>
     </button>
+    <button id="btnAuto" title="Find images for the characters automatically">🪄 Auto-fill icons</button>
+    <button id="btnEditar" title="Edit the icons (upload, paste, link or drag an image)">✏️ Edit icons</button>
     <span id="contagem"></span>
   </div>
   <div id="filtros">
@@ -136,13 +410,71 @@
     <div id="rolagem"><button id="sobe" title="Subir">▲</button><div id="trilho"><div id="polegar"></div></div><button id="desce" title="Descer">▼</button></div>
   </div>
 </div>
+<div id="modalAuto">
+  <div id="autoBox">
+    <div id="modalTit">🪄 Auto-fill icons</div>
+    <div class="mAjuda" id="autoInfo"></div>
+    <div class="mRow"><select id="autoEsc" style="flex:1"><option value="filtro">Only the characters in the current list / filter</option><option value="todos">All characters</option></select></div>
+    <div class="autoOpc">
+      <label><input type="checkbox" id="srcFandom" checked> Fandom wiki of the universe</label>
+      <label><input type="checkbox" id="srcJikan" checked> MyAnimeList (anime)</label>
+      <label><input type="checkbox" id="srcPoke" checked> PokéAPI (Pokémon)</label>
+      <label><input type="checkbox" id="srcWiki" checked> Wikipedia</label>
+      <label><input type="checkbox" id="srcMobile" checked> Clash Royale / Mobile games (Fandom)</label>
+    </div>
+    <div class="mBts"><button class="mBt principal" id="autoGo">▶ Search images</button><button class="mBt" id="autoStop" disabled>■ Stop</button><span id="autoProg"></span></div>
+    <div id="autoBarra"><i></i></div>
+    <div id="autoRes"></div>
+    <div class="mBts">
+      <button class="mBt" id="autoTodos">Select all</button><button class="mBt" id="autoNenhum">Select none</button>
+      <button class="mBt principal" id="autoAceitar">✔ Accept selected</button>
+      <span style="flex:1"></span>
+      <button class="mBt" id="autoFalt" title="Copies the names that still have no icon, so you can paste them in the chat">📋 Copy missing names</button>
+      <button class="mBt" id="autoExp" title="Downloads roster-icones.js with all the icons">⬇ Export icons</button>
+      <button class="mBt" id="autoFecha">Close</button>
+    </div>
+    <details><summary>📥 Paste a list of images (Name | image link | variation optional)</summary>
+      <textarea id="autoLista" placeholder="LeBron James | https://…/lebron.jpg&#10;Vegeta | https://…/vegeta-ssj.png | Super Saiyan"></textarea>
+      <div class="mBts"><button class="mBt principal" id="autoImp">Apply list</button><span id="autoImpMsg" style="color:var(--suave);font-size:12px"></span></div>
+    </details>
+  </div>
+</div>
+<div id="modalIco">
+  <div id="modalBox">
+    <div id="modalTit">Edit icon</div>
+    <div id="modalArea">
+      <div id="cropView">
+        <img id="cropImg" alt="">
+        <div id="cropVazio"></div>
+      </div>
+      <div id="modalLado">
+        <input type="file" id="arqIco" accept="image/*" hidden>
+        <button class="mBt" id="btArq">📁 Upload image</button>
+        <div class="mRow"><input id="urlIco" type="url" placeholder="Paste an image link (https://…)"><button class="mBt" id="btUrl">Use</button></div>
+        <div class="mAjuda">Or paste with <b>Ctrl+V</b>, and you can <b>drag an image</b> (or its link) from any site and drop it on the picture. Drag the picture inside the frame to position it, scroll to zoom.</div>
+        <label class="mZoom">Zoom <input type="range" id="zoomIco" min="100" max="400" value="100"></label>
+        <div class="mBts">
+          <button class="mBt perigo" id="btReset">↺ Reset</button>
+          <span style="flex:1"></span>
+          <button class="mBt" id="btCancel">Cancel</button>
+          <button class="mBt principal" id="btSave">💾 Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 
-<script>window.ELENCO = []; window.ELENCO_TEXTO = [];</script>
+<script>window.ELENCO = []; window.ELENCO_TEXTO = []; window.UNIVERSOS = []; window.ICONES_FIXOS = {};</script>
 <script src="pins.js"></script>
 <script src="roster.js"></script>
 <!-- outros arquivos de dados: crie e inclua aqui (a linha some sem erro se o arquivo não existir) -->
+<script src="roster-universos.js"></script>
 <script src="roster-gmod.js"></script>
+<script src="roster-nba2k.js"></script>
+<script src="roster-lego.js"></script>
+<script src="roster-mods.js"></script>
+<script src="roster-icones.js"></script>
 <script>
 (function () {
   const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -155,10 +487,24 @@
     txt.split("\n").forEach(l => {
       l = l.trim();
       if (!l || l.startsWith("//")) return;
+      if (b && b.raw && l[0] !== "#") {                    // formato=gmod: "Nome | models/....mdl"
+        const f = l.split(" | ");
+        b.raw.push({ nome: f[0].trim(), caminho: (f[1] || "").trim(), icone: (f[2] || "").trim(), nota: (f[3] || "").trim() }); return;
+      }
+      if (b && b.formato === "2k" && l[0] !== "#") {         // "OVR | Jogador | Time | Posições"; o time vira a VARIAÇÃO
+        const m = l.match(/^(\d{2,3})\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*(.+)$/);
+        if (m) {
+          let time = m[3], duvida = "", q = time.match(/^(.*?)\s*\((.*)\)\s*$/);
+          if (q) { time = q[1]; duvida = q[2]; }              // "Phoenix Suns (if included)" -> time + aviso
+          b.itens.push({ nome: m[2], versao: time, nota: "OVR " + m[1] + " · " + m[4] + (duvida ? " · " + duvida + " (confirmar no jogo)" : "") });
+        }
+        return;
+      }
       const p = l.split("|").map(x => x.trim());
       if (l[0] === "#") {
         b = { jogo: p[0].replace(/^#\s*/, ""), itens: [] };
         p.slice(1).forEach(kv => { const i = kv.indexOf("="); if (i > 0) b[kv.slice(0, i).trim()] = kv.slice(i + 1).trim(); });
+        if (b.formato === "gmod") b.raw = [];
         ELENCO.push(b); return;
       }
       if (!b || !p[0]) return;
@@ -167,10 +513,55 @@
       if (p[2]) it.alias = p[2].split(";").map(x => x.trim()).filter(Boolean);
       if (p[3]) it.nota = p[3];
       if (p[4]) it.icone = p[4];
+      if (p[5]) it.modelo = p[5];
       b.itens.push(it);
     });
   }
   ELENCO_TEXTO.forEach(lerTexto);
+
+  // ---------- importação do Garry's Mod: linhas "Nome | models/....mdl" ----------
+  // universo: primeira regra de roster-universos.js que combina com a pasta/nome ([universo, regex, escopo "p"=pasta "n"=nome])
+  const REGRAS = UNIVERSOS.map(r => ({ u: r[0], re: new RegExp(r[1], "i"), escopo: r[2] || "" }));
+  function universoDe(nome, caminho) {
+    const p = norm(caminho), n = norm(nome), pn = p + " " + n;
+    for (const r of REGRAS) if (r.re.test(r.escopo === "p" ? p : r.escopo === "n" ? n : pn)) return r.u;
+    return "";
+  }
+  // palavras que indicam "versão do mesmo personagem" quando o nome-base tem uma palavra só (Vegeta Majin Sparking Zero)
+  const PALAVRAS_VAR = /\b(ssj\d?|ssg|ssb|super|saiyan|sparking|zero|gear|sage|mode|mark ?\d*|armor|armour|suit|classic|movie|retro|remake|bankai|rikudou|majin|kid|young|old|adult|evil|dark|mecha|2k|hr|hd|v\d|outfit|costume|cape|casual|battle|damaged|ultra|ultimate|infinity|endgame|early|final|form|base|mui|ui|god|alt|nsfw)\b/i;
+  function converterGmod(b) {
+    const reg = [];
+    b.raw.forEach(r => {
+      let nome = r.nome, tag = "", versao = "", m = nome.match(/^\(([A-Z0-9]{2,8})\)\s*(?:-\s*)?(.+)$/);  // "(LBPP) Batman", "(172) - Pichu"
+      if (m && !/^(MCU|DCEU|DCU|NSFW|SSJ\d?|GT|DBZ|DBS|MK\d?|HD|HR|CW)$/.test(m[1])) { tag = m[1]; nome = m[2]; } else m = null;   // "(LBPP) Batman" é pack; "(MCU) Hulk" é variação
+      m = nome.match(/^\[([^\]]{1,14})\]\s*(.+)$/);                                                          // "[K] Kakashi"
+      if (m) { tag = tag || m[1]; nome = m[2]; }
+      m = nome.match(/^(.+?)\s*\[([^\]]{1,14})\]$/);                                                         // "Jett [Falko]"
+      if (m) { tag = tag || m[2]; nome = m[1]; }
+      m = nome.match(/^(.*?)\s*\(([^)]+)\)\s*(.*)$/);                                                     // "Catwoman (Classic)", "Vegeta (GT) SSJ4"
+      if (m) { if (m[1]) { nome = m[1].trim(); versao = (m[2] + " " + m[3]).trim(); } else { nome = (m[3] || m[2]).trim(); versao = m[3] ? m[2] : ""; } }
+      else { m = nome.match(/^(.+?)\s+[–-]\s+(.+)$/); if (m) { nome = m[1]; versao = m[2]; } }              // "Anakin - Episode II"
+      if (!nome || /^\d+$/.test(nome)) return;                                                              // nomes só com número não dizem nada
+      reg.push({ nome: nome, versao: versao, tag: tag, caminho: r.caminho, icone: r.icone, nota: r.nota });
+    });
+    // "Vegeta Namek Sparking Zero" -> variação "Namek Sparking Zero" de "Vegeta" (se "Vegeta" existe na lista)
+    const bases = new Map();
+    reg.forEach(x => { if (!x.versao) bases.set(norm(x.nome), x.nome); });
+    reg.forEach(x => {
+      const w = x.nome.split(/\s+/);
+      for (let k = w.length - 1; k >= 1; k--) {
+        const base = bases.get(norm(w.slice(0, k).join(" ")));
+        if (!base) continue;
+        const resto = w.slice(k).join(" ").replace(/^[-–:]\s*/, ""), n = w.length - k;
+        if (resto && (k >= 2 ? n <= 4 : n <= 5 && PALAVRAS_VAR.test(resto))) { x.nome = base; x.versao = resto + (x.versao ? " (" + x.versao + ")" : ""); break; }
+      }
+    });
+    b.itens = reg.map(x => ({ nome: x.nome, versao: x.versao,
+      universo: universoDe(x.nome, x.caminho + " " + (x.nota || "")) || b.universo || "",
+      nota: x.nota || (x.caminho ? x.caminho.replace(/^models\//i, "").replace(/\/[^/]*$/, "") + (x.tag ? " [" + x.tag + "]" : "") : (x.tag ? "[" + x.tag + "]" : "")),
+      modelo: x.caminho, icone: x.icone }));
+  }
+  ELENCO.forEach(b => { if (b.raw) converterGmod(b); });
 
   // ---------- monta o banco: jogos (links do pins.js) + personagens + variações ----------
   const JOGOS = new Map();
@@ -195,15 +586,16 @@
       let c = achar(nomes, uni);
       if (!c) { c = { nome: o.nome, universo: uni, alias: [], aparicoes: [], icone: "", vars: new Map() }; PERS.push(c); }
       if (!c.universo && uni) c.universo = uni;
+      if (c.nome !== o.nome && norm(c.nome) === norm(o.nome) && (o.nome.match(/[A-Z]/g) || []).length > (c.nome.match(/[A-Z]/g) || []).length) c.nome = o.nome;   // "Lebron James" -> "LeBron James"
       nomes.forEach(n => {
         const k = norm(n); let l = porNome.get(k);
         if (!l) porNome.set(k, l = []);
         if (!l.includes(c)) l.push(c);
-        if (n !== c.nome && !c.alias.includes(n)) c.alias.push(n);
+        if (norm(n) !== norm(c.nome) && !c.alias.includes(n)) c.alias.push(n);
       });
       const tipo = o.tipo || b.tipo || "oficial", versao = o.versao || "";
-      if (c.aparicoes.some(a => a.jogo === b.jogo && a.versao === versao && a.tipo === tipo)) return; // já listado
-      const ap = { jogo: b.jogo, versao: versao, tipo: tipo, nota: o.nota || b.nota || "", link: link, web: web, capa: capa };
+      if (c.aparicoes.some(a => a.jogo === b.jogo && a.versao === versao && a.tipo === tipo && a.modelo === (o.modelo || ""))) return; // já listado
+      const ap = { jogo: b.jogo, versao: versao, tipo: tipo, nota: o.nota || b.nota || "", modelo: o.modelo || "", link: link, web: web, capa: capa };
       c.aparicoes.push(ap);
       let v = c.vars.get(versao);
       if (!v) { v = { versao: versao, icone: "", aps: [] }; c.vars.set(versao, v); }
@@ -212,18 +604,133 @@
       v.aps.push(ap);
     });
   });
+
+
+
+
   let nVariacoes = 0;
   PERS.forEach(c => {
     c.nn = norm(c.nome);
     c.chave = flat([c.nome].concat(c.alias, [c.universo], c.aparicoes.map(a => a.jogo), c.aparicoes.map(a => a.versao)).join(" ")).replace(/ /g, "");
-    c.lista = [...c.vars.values()].sort((a, b) => (a.versao ? 1 : 0) - (b.versao ? 1 : 0) || colator.compare(a.versao, b.versao));
+    c.lista = [...c.vars.values()].sort((a, b) => (a.versao ? 1 : 0) - (b.versao ? 1 : 0));   // base primeiro; o resto na ordem da lista (ex.: maior OVR primeiro)
+    if (!c.icone) { const vi0 = c.lista.find(v => v.icone); if (vi0) c.icone = vi0.icone; }
     c.temVar = c.lista.length > 1;
-    c.mod = c.aparicoes.some(a => a.tipo === "mod");
+    c.mod = c.aparicoes.every(a => a.tipo === "mod");   // só existe com mod
     c.multi = new Set(c.aparicoes.map(a => a.jogo)).size > 1;        // aparece em mais de um jogo
     nVariacoes += c.lista.filter(v => v.versao).length;
   });
   PERS.sort((a, b) => colator.compare(a.nome, b.nome));
-  // ---------- fim da montagem ----------
+  // ---------- fim da montagem ---------- 
+
+  /* added by gemini */
+  // ---------- // ---------- exportar o roster (JSON / TXT / CSV) ----------
+  function escCsv(s) {
+    s = String(s == null ? "" : s);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function baixarArquivo(nome, texto, tipo) {
+    const blob = new Blob([texto], { type: tipo || "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  function exportarRoster(formato) {
+    const data = new Date().toISOString().slice(0, 10);
+    const totalAps = PERS.reduce((s, c) => s + c.aparicoes.length, 0);
+    const jogos = new Set(); PERS.forEach(c => c.aparicoes.forEach(a => jogos.add(a.jogo)));
+
+    if (formato === "txt") {
+      const L = [];
+      L.push("UNIBOX IMERGIN ROSTER");
+      L.push("Gerado: " + new Date().toLocaleString("pt-BR"));
+      L.push("Personagens: " + PERS.length + " · Variações: " + nVariacoes +
+             " · Aparições: " + totalAps + " · Jogos: " + jogos.size);
+      L.push("");
+      PERS.forEach(c => {
+        const tags = [c.universo, c.mod ? "só mod" : "", c.multi ? "vários jogos" : ""].filter(Boolean).join(" · ");
+        L.push("═".repeat(60));
+        L.push(c.nome.toUpperCase() + (tags ? "  [" + tags + "]" : ""));
+        if (c.alias.length) L.push("  também: " + c.alias.join(", "));
+        c.lista.forEach(v => v.aps.forEach(a => {
+          L.push("  • " + (v.versao || "(base)") + " — " + a.jogo + " [" + a.tipo + "]" +
+                 (a.nota ? " · " + a.nota : "") + (a.link ? " · " + a.link : ""));
+        }));
+      });
+      baixarArquivo("unibox-roster-" + data + ".txt", L.join("\n"), "text/plain;charset=utf-8");
+      toast("Roster exported as TXT (" + PERS.length + " characters).");
+      return;
+    }
+
+    if (formato === "csv") {
+      const L = ["Personagem,Universo,Variacao,Tipo,Jogo,Nota,Link,Modelo"];
+      PERS.forEach(c => c.lista.forEach(v => v.aps.forEach(a => {
+        L.push([c.nome, c.universo, v.versao || "(base)", a.tipo, a.jogo, a.nota, a.link, a.modelo]
+          .map(escCsv).join(","));
+      })));
+      baixarArquivo("unibox-roster-" + data + ".csv", "\ufeff" + L.join("\r\n"), "text/csv;charset=utf-8");
+      toast("Roster exported as CSV (" + (L.length - 1) + " rows).");
+      return;
+    }
+
+    // JSON (completo)
+    const icoDe = (c, v) => {
+      const x = lerIco(chaveIco(c, v ? v.versao : ""));
+      return x !== null ? x : ((v ? v.icone : c.icone) || "");
+    };
+    const ehData = v => (typeof v === "string" && /^data:/i.test(v)) ||
+                        (v && typeof v === "object" && typeof v.u === "string" && /^data:/i.test(v.u));
+    const temEmbutido = PERS.some(c => ehData(icoDe(c, null)) || c.lista.some(v => ehData(icoDe(c, v))));
+    const comDados = temEmbutido
+      ? confirm("Incluir ícones embutidos (imagens data:)?\n\nOK = sim (arquivo maior)\nCancelar = não (só links)")
+      : true;
+    const filtrar = v => (!comDados && ehData(v)) ? "" : v;
+
+    const obj = {
+      formato: "unibox-roster",
+      versao: 1,
+      gerado: new Date().toISOString(),
+      totalPersonagens: PERS.length,
+      totalVariacoes: nVariacoes,
+      totalAparicoes: totalAps,
+      totalJogos: jogos.size,
+      personagens: PERS.map(c => ({
+        nome: c.nome,
+        universo: c.universo || "",
+        alias: c.alias.slice(),
+        mod: c.mod,
+        multiJogos: c.multi,
+        icone: filtrar(icoDe(c, null)),
+        variacoes: c.lista.map(v => ({
+          versao: v.versao || "",
+          icone: filtrar(icoDe(c, v)),
+          aparicoes: v.aps.map(a => ({
+            jogo: a.jogo, tipo: a.tipo, nota: a.nota || "",
+            link: a.link || "", web: a.web || "", modelo: a.modelo || ""
+          }))
+        }))
+      }))
+    };
+    baixarArquivo("unibox-roster-" + data + ".json", JSON.stringify(obj, null, 2), "application/json;charset=utf-8");
+    toast("Roster exported as JSON (" + PERS.length + " characters).");
+  }
+
+  // clique no ⤓ abre/fecha o menuzinho; escolher um item exporta
+  (function () {
+    const menu = $("menuExport"), btn = $("btnExport");
+    btn.onclick = e => { e.stopPropagation(); menu.classList.toggle("on"); };
+    document.addEventListener("click", e => {
+      if (!menu.contains(e.target) && e.target !== btn) menu.classList.remove("on");
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") menu.classList.remove("on"); });
+    menu.querySelectorAll("button").forEach(b => {
+      b.onclick = () => { menu.classList.remove("on"); exportarRoster(b.dataset.fmt); };
+    });
+  })();
+
+  // termino da funcao
+
+  
 
   // ---------- ícone padrão (silhueta + iniciais, cor pelo universo) ----------
   function cor(txt) { let h = 0; for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) >>> 0; return "hsl(" + (h % 360) + ",42%,36%)"; }
@@ -239,19 +746,377 @@
     }
     return u;
   }
-  function img(src, fallback) {
+  // endereço de imagem: link/data: ficam como estão; caminho relativo (spawnicons/...) é codificado pasta por pasta
+  const urlIcone = s => /^(https?:|data:|blob:)/i.test(s) ? s : s.split("/").map(encodeURIComponent).join("/");
+  // grande=true: nos spawnicons tenta primeiro a versão "_128.png" (mais nítida) e cai na normal
+  function img(src, fallback, grande) {
     const im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.alt = ""; im.draggable = false;
-    im.src = src; if (fallback) im.onerror = () => { im.onerror = null; im.src = fallback; }; else im.onerror = () => im.remove();
+    const u = urlIcone(src), tent = (grande && /^spawnicons\//i.test(src) && /\.png$/i.test(src)) ? [u.replace(/\.png$/i, "_128.png"), u] : [u];
+    let i = 0;
+    im.onerror = () => { if (i < tent.length) im.src = tent[i++]; else if (fallback) { im.onerror = null; im.src = fallback; } else im.remove(); };
+    im.onerror();
     return im;
   }
-  const retrato = c => c.icone || iconePadrao(c.nome, c.universo);
-  const retratoVar = (c, v) => v.icone || (v.versao ? iconePadrao(v.versao + " " + c.nome, c.universo) : retrato(c));
+  // ---------- ícones personalizados (salvos no navegador, localStorage) ----------
+  const LS_ICO = "unibox_icones_v1";
+  let ICONES = {};
+  try { ICONES = JSON.parse(localStorage.getItem(LS_ICO) || "{}") || {}; } catch (e) { ICONES = {}; }
+  const chaveIco = (c, versao) => norm(c.nome) + "|" + (versao ? norm(versao) : "__base__");
+  function lerIco(k) {
+    const v = ICONES[k] !== undefined ? ICONES[k] : ICONES_FIXOS[k];   // salvo no navegador > arquivo roster-icones.js
+    if (!v) return null;
+    if (typeof v === "string" && v[0] === "{") { try { const o = JSON.parse(v); return (o && o.u) ? o : null; } catch (e) { return null; } }
+    return v;
+  }
+  function guardarIco(k, v) {
+    const antes = ICONES[k];
+    if (v === null) delete ICONES[k]; else ICONES[k] = v;
+    try { localStorage.setItem(LS_ICO, JSON.stringify(ICONES)); return true; }
+    catch (e) {
+      if (antes === undefined) delete ICONES[k]; else ICONES[k] = antes;
+      toast("Could not save (browser storage is full) — try a smaller image."); return false;
+    }
+  }
+  const retrato = c => lerIco(chaveIco(c, "")) || c.icone || iconePadrao(c.nome, c.universo);
+  const retratoVar = (c, v) => lerIco(chaveIco(c, v.versao)) || v.icone || ((lerIco(chaveIco(c, "")) || c.icone) ? retrato(c) : (v.versao ? iconePadrao(c.nome, (c.universo || "") + "|" + v.versao) : retrato(c)));
+  // <img> do ícone: string = src normal; objeto {u,z,x,y} = imagem exibida com recorte por CSS (site sem CORS)
+  function iconeNo(fonte, fallback, grande) {
+    if (fonte && typeof fonte === "object") {
+      const el = img(fonte.u, fallback, false);
+      el.style.transform = "translate(" + fonte.x * 100 + "%," + fonte.y * 100 + "%) scale(" + fonte.z + ")";
+      return el;
+    }
+    return img(fonte || fallback, fallback, grande);
+  }
+
+  // ---------- editor de ícone ----------
+  let editMode = false, ED = null;
+  const clampT = v => Math.max(-2, Math.min(2, v));
+  function abrirEditor(c, versao) {
+    ED = { c: c, versao: versao || "", zoom: 1, tx: 0, ty: 0, img: null, pronta: false, cors: true, fonte: null };
+    $("modalTit").textContent = "Edit icon — " + c.nome + (ED.versao ? " · " + ED.versao : " · base");
+    $("urlIco").value = ""; $("zoomIco").value = 100;
+    $("modalIco").classList.add("on");
+    const atual = lerIco(chaveIco(c, ED.versao));
+    if (atual) carregarFonte(typeof atual === "object" ? atual.u : atual, atual.z, atual.x, atual.y); else pintarCrop();
+  }
+  function fecharEditor() { ED = null; $("modalIco").classList.remove("on"); }
+  function carregarFonte(src, z, x, y) {
+    if (!src || !ED) return;
+    ED.zoom = Math.min(4, Math.max(1, z || 1)); ED.tx = clampT(x || 0); ED.ty = clampT(y || 0);
+    $("zoomIco").value = Math.round(ED.zoom * 100);
+    ED.img = null; ED.pronta = false; ED.cors = true; ED.fonte = src; pintarCrop();
+    const limpa = /^(data:|blob:)/i.test(src);
+    const im = new Image();
+    if (!limpa) im.crossOrigin = "anonymous";
+    im.onload = () => { if (!ED) return; ED.img = im; ED.cors = true; ED.pronta = true; pintarCrop(); };
+    im.onerror = () => {
+      if (!ED) return;
+      if (limpa) { pintarCrop(); toast("Could not load that image."); return; }
+      const im2 = new Image();   // sem CORS: dá para exibir, mas salvar guarda o recorte como CSS (o site não deixa copiar os pixels)
+      im2.onload = () => { if (!ED) return; ED.img = im2; ED.cors = false; ED.pronta = true; pintarCrop(); };
+      im2.onerror = () => { if (!ED) return; ED.pronta = false; pintarCrop(); toast("Could not load that image (bad or blocked link)."); };
+      im2.src = src;
+    };
+    im.src = src;
+  }
+  function pintarCrop() {
+    const im = $("cropImg"), vz = $("cropVazio");
+    if (!ED || !ED.img) {
+      im.style.display = "none"; vz.style.display = "grid";
+      vz.textContent = ED && ED.fonte ? "Loading image…" : "Drop an image here, paste with Ctrl+V, upload a file or use a link →";
+      return;
+    }
+    vz.style.display = "none"; im.style.display = "block"; im.src = ED.img.src;
+    im.style.transform = "translate(" + ED.tx * 100 + "%," + ED.ty * 100 + "%) scale(" + ED.zoom + ")";
+  }
+  function lerArquivo(f) {
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast("That file is not an image."); return; }
+    const fr = new FileReader();
+    fr.onload = () => carregarFonte(fr.result);
+    fr.readAsDataURL(f);
+  }
+  function aoSoltar(e) {
+    const dt = e.dataTransfer; if (!dt) return;
+    if (dt.files && dt.files.length && /^image\//.test(dt.files[0].type)) { lerArquivo(dt.files[0]); return; }
+    let url = (dt.getData("text/uri-list") || "").split(/\r?\n/).map(s => s.trim()).filter(s => s && s[0] !== "#")[0] || "";
+    if (!url) { const m = (dt.getData("text/html") || "").match(/<img[^>]+src\s*=\s*["']([^"']+)/i); if (m) url = m[1]; }
+    if (!url) url = (dt.getData("text/plain") || "").trim();
+    if (/^(https?:|data:image)/i.test(url)) carregarFonte(url); else toast("Drop an image or an image link.");
+  }
+  function salvarIcone() {
+    if (!ED) return;
+    if (!ED.pronta || !ED.img) { toast("Choose an image first."); return; }
+    const V = $("cropView").clientWidth || 230, S = 256, im = ED.img;
+    let valor;
+    try {
+      const k = Math.max(V / im.naturalWidth, V / im.naturalHeight) * ED.zoom;
+      const sx = ((im.naturalWidth * k - V) / 2 - ED.tx * V) / k, sy = ((im.naturalHeight * k - V) / 2 - ED.ty * V) / k, sw = V / k;
+      const cv = document.createElement("canvas"); cv.width = S; cv.height = S;
+      cv.getContext("2d").drawImage(im, sx, sy, sw, sw, 0, 0, S, S);
+      let d = cv.toDataURL("image/webp", 0.85);
+      if (d.slice(0, 15) !== "data:image/webp") d = cv.toDataURL("image/jpeg", 0.85);
+      valor = d;
+    } catch (e) {   // canvas contaminado (imagem de outro site sem CORS): guarda link + recorte, aplicado por CSS
+      valor = JSON.stringify({ u: ED.img.src, z: +ED.zoom.toFixed(3), x: +ED.tx.toFixed(4), y: +ED.ty.toFixed(4) });
+    }
+    const alvo = ED.c, alvoV = ED.versao, corsOk = ED.cors;
+    if (guardarIco(chaveIco(alvo, alvoV), valor)) {
+      fecharEditor(); atualizarTudo();
+      toast(corsOk ? "Icon saved!" : "Icon saved as link + crop (that site blocks copying the image).");
+    }
+  }
+  function atualizarTudo() { ultimoIni = -1; ultimoFim = -1; desenhar(); pintarCarrossel(); pintarDetalhe(); }
+
+  // ---------- preenchimento automático de ícones (busca imagens em APIs públicas) ----------
+  const ANIME = new Set(["Naruto", "Dragon Ball", "One Piece", "Bleach", "My Hero Academia", "Jujutsu Kaisen", "Anime (outros)", "Seven Deadly Sins", "The Seven Deadly Sins"]);
+  const WIKIS = { "DC": "dc.fandom.com", "DC (Arrowverse)": "dc.fandom.com", "Marvel": "marvel.fandom.com", "Star Wars": "starwars.fandom.com", "Naruto": "naruto.fandom.com",
+    "Dragon Ball": "dragonball.fandom.com", "Sonic": "sonic.fandom.com", "One Piece": "onepiece.fandom.com", "Bleach": "bleach.fandom.com",
+    "Ben 10": "ben10.fandom.com", "Plants vs. Zombies": "plantsvszombies.fandom.com", "Cartoon Network": "cartoonnetwork.fandom.com",
+    "The Simpsons": "simpsons.fandom.com", "SpongeBob": "spongebob.fandom.com" };
+  const DICA = { "DC": "DC Comics", "Marvel": "Marvel Comics", "NBA": "basketball player", "Pokémon": "Pokémon", "Star Wars": "Star Wars",
+    "Sonic": "Sonic the Hedgehog", "Dragon Ball": "Dragon Ball", "Naruto": "Naruto","Ninjago": "ninjago.fandom.com" };
+  
+    // ---------- fonte: Clash Royale & wikis de jogos mobile (Fandom) ----------
+  const MOBILE_WIKIS = {
+    "Clash Royale": "clashroyale.fandom.com",
+    "Clash": "clashroyale.fandom.com",
+    "Clash of Clans": "clashofclans.fandom.com",
+    "Clash Quest": "clashroyale.fandom.com",
+    "Clash Mini": "clashroyale.fandom.com",
+    "Brawl Stars": "brawlstars.fandom.com",
+    "Squad Busters": "squadbusters.fandom.com",
+    "Hay Day": "hayday.fandom.com",
+    "Mobile Legends": "mobile-legends.fandom.com",
+    "Mobile Legends: Bang Bang": "mobile-legends.fandom.com",
+    "Free Fire": "freefire.fandom.com",
+    "Genshin Impact": "genshin-impact.fandom.com",
+    "Honkai: Star Rail": "honkai-star-rail.fandom.com",
+    "PUBG Mobile": "pubg.fandom.com",
+    "Call of Duty: Mobile": "callofduty.fandom.com",
+    "League of Legends: Wild Rift": "leagueoflegends.fandom.com",
+    "Wild Rift": "leagueoflegends.fandom.com",
+    "Among Us": "among-us.fandom.com",
+    "Roblox": "roblox.fandom.com",
+    "Stumble Guys": "stumble-guys.fandom.com",
+    "Subway Surfers": "subway-surfers.fandom.com",
+    "Candy Crush Saga": "candy-crush-saga.fandom.com"
+  };
+  const MOBILE_GENERIC = ["mobile-games.fandom.com"];
+  const nomeWiki = d => d.replace(/\.fandom\.com$/, "");
+
+  function wikiMovel(u) {
+    if (!u) return null;
+    if (MOBILE_WIKIS[u]) return MOBILE_WIKIS[u];
+    const alvo = flat(u);
+    for (const k in MOBILE_WIKIS) if (flat(k) === alvo) return MOBILE_WIKIS[k];
+    if (/clash/i.test(u)) return "clashroyale.fandom.com";
+    if (/brawl\s*stars/i.test(u)) return "brawlstars.fandom.com";
+    if (/mobile\s*legends/i.test(u)) return "mobile-legends.fandom.com";
+    if (/free\s*fire/i.test(u)) return "freefire.fandom.com";
+    if (/genshin/i.test(u)) return "genshin-impact.fandom.com";
+    if (/wild\s*rift|league of legends/i.test(u)) return "leagueoflegends.fandom.com";
+    if (/pubg/i.test(u)) return "pubg.fandom.com";
+    if (/call of duty/i.test(u)) return "callofduty.fandom.com";
+    if (/among\s*us/i.test(u)) return "among-us.fandom.com";
+    if (/roblox/i.test(u)) return "roblox.fandom.com";
+    return null;
+  }
+
+  async function buscaMobile(nome, u) {
+    const dom = wikiMovel(u);
+    if (dom) {
+      const r = await buscaMW(dom, nome, nome);
+      if (r) return { ...r, fonte: nomeWiki(dom) };
+      return null;
+    }
+    if (WIKIS[u]) return null;
+    for (const d of MOBILE_GENERIC) {
+      const r = await buscaMW(d, nome, nome);
+      if (r) return { ...r, fonte: nomeWiki(d) };
+    }
+    return null;
+  }
+
+
+
+  let AUTO = null, PROP = new Map();
+  const dorme = ms => new Promise(r => setTimeout(r, ms));
+  async function pegaJSON(url) {
+    for (let t = 0; t < 2; t++) {
+      try { const r = await fetch(url); if (r.status === 429) { await dorme(2500); continue; } if (!r.ok) return null; return await r.json(); }
+      catch (e) { await dorme(600); }
+    }
+    return null;
+  }
+  const limpaNome = n => n.replace(/\s*[\(\[].*?[\)\]]\s*/g, " ").replace(/\s+/g, " ").trim();
+  const palavrasChave = n => flat(n).split(" ").filter(w => w.length >= 3);
+  const combina = (nome, titulo) => { const t = flat(titulo).replace(/ /g, ""), p = palavrasChave(nome); return !p.length || p.some(w => t.includes(w)); };
+  async function buscaMW(dominio, termo, nome) {
+    const j = await pegaJSON("https://" + dominio + (/wikipedia\.org$/.test(dominio) ? "/w/api.php" : "/api.php") + "?action=query&format=json&origin=*&generator=search&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=300&gsrsearch=" + encodeURIComponent(termo));
+    const pg = j && j.query && j.query.pages; if (!pg) return null;
+    const r = Object.values(pg).sort((a, b) => a.index - b.index).find(p => p.thumbnail && p.thumbnail.source && combina(nome, p.title));
+    return r ? { url: r.thumbnail.source, titulo: r.title } : null;
+  }
+  let jikanProx = 0;
+  async function buscaJikan(nome) {
+    const agora = Date.now(); jikanProx = Math.max(jikanProx, agora) + 1100; await dorme(jikanProx - 1100 - agora);   // ~1 pedido por segundo
+    const j = await pegaJSON("https://api.jikan.moe/v4/characters?limit=5&order_by=favorites&sort=desc&q=" + encodeURIComponent(nome));
+    const r = j && j.data && j.data.find(d => d.images && d.images.jpg && d.images.jpg.image_url && !/questionmark/.test(d.images.jpg.image_url) && combina(nome, d.name));
+    return r ? { url: r.images.jpg.image_url, titulo: r.name } : null;
+  }
+  async function buscaPoke(nome) {
+    const j = await pegaJSON("https://pokeapi.co/api/v2/pokemon/" + encodeURIComponent(flat(nome).replace(/ /g, "-")));
+    const u = j && j.sprites && j.sprites.other && j.sprites.other["official-artwork"] && j.sprites.other["official-artwork"].front_default;
+    return u ? { url: u, titulo: j.name } : null;
+  }
+  async function acharImagem(c, o) {
+    const nome = limpaNome(c.nome), u = c.universo || "";
+    if (o.jikan && ANIME.has(u)) { const r = await buscaJikan(nome); if (r) return { ...r, fonte: "MyAnimeList" }; }
+    if (o.poke && u === "Pokémon") { const r = await buscaPoke(nome); if (r) return { ...r, fonte: "PokéAPI" }; }
+    if (o.mobile) { const r = await buscaMobile(nome, u); if (r) return r; }
+    if (o.fandom && WIKIS[u]) { const r = await buscaMW(WIKIS[u], nome, nome); if (r) return { ...r, fonte: WIKIS[u].split(".")[0] }; }
+    if (o.wiki) { const r = await buscaMW("en.wikipedia.org", nome + (DICA[u] ? " " + DICA[u] : u && !/\(/.test(u) ? " " + u + " character" : " character"), nome); if (r) return { ...r, fonte: "Wikipedia" }; }
+    return null;
+  }
+  const semIcone = c => !(lerIco(chaveIco(c, "")) || c.icone);
+  const escopoAuto = () => ($("autoEsc").value === "todos" ? PERS : itens).filter(semIcone);
+  function infoAuto() { $("autoInfo").textContent = escopoAuto().length.toLocaleString("pt-BR") + " characters in the selected scope have no icon yet. Results are suggestions: look at the matched name under each picture and untick the wrong ones before accepting."; }
+  function cartaProp(p) {
+    const d = document.createElement("div"); d.className = "prop" + (p.ok ? "" : " off"); d.title = "Click to include / exclude";
+    const im = document.createElement("img"); im.loading = "lazy"; im.alt = ""; im.src = p.url; im.onerror = () => { d.classList.add("off"); p.ok = false; };
+    const t = document.createElement("div"); t.innerHTML = "<b></b><span></span>"; t.querySelector("b").textContent = p.c.nome; t.querySelector("span").textContent = "→ " + p.titulo + " · " + p.fonte;
+    d.append(im, t); d.onclick = () => { p.ok = !p.ok; d.classList.toggle("off", !p.ok); };
+    return d;
+  }
+  async function rodarAuto() {
+    const lista = escopoAuto(), o = { fandom: $("srcFandom").checked, jikan: $("srcJikan").checked, poke: $("srcPoke").checked,wiki: $("srcWiki").checked,
+      mobile: !!($("srcMobile") && $("srcMobile").checked)
+    };
+    if (!lista.length) { toast("Nothing to do: everyone in this scope already has an icon."); return; }
+    AUTO = { parar: false }; $("autoGo").disabled = true; $("autoStop").disabled = false;
+    let feitos = 0, achados = 0, i = 0;
+    const atualiza = () => { $("autoProg").textContent = feitos + " / " + lista.length + " searched · " + achados + " found"; $("autoBarra").firstElementChild.style.width = (100 * feitos / lista.length) + "%"; };
+    atualiza();
+    const worker = async () => {
+      while (!AUTO.parar && i < lista.length) {
+        const c = lista[i++], k = chaveIco(c, "");
+        if (!PROP.has(k)) {
+          let r = null; try { r = await acharImagem(c, o); } catch (e) { r = null; }
+          if (r) { const p = { c: c, k: k, url: r.url, titulo: r.titulo, fonte: r.fonte, ok: true }; PROP.set(k, p); $("autoRes").appendChild(cartaProp(p)); achados++; }
+        }
+        feitos++; atualiza(); await dorme(120);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    $("autoGo").disabled = false; $("autoStop").disabled = true; atualiza();
+    toast(AUTO.parar ? "Stopped." : "Search finished: " + achados + " suggestions.");
+    AUTO = null;
+  }
+  function guardarLote(obj) {       // grava vários ícones de uma vez só no localStorage
+    const antes = JSON.stringify(ICONES);
+    Object.assign(ICONES, obj);
+    try { localStorage.setItem(LS_ICO, JSON.stringify(ICONES)); return true; }
+    catch (e) { ICONES = JSON.parse(antes); toast("Browser storage is full. Use ⬇ Export icons, put roster-icones.js in the project and clear some saved icons."); return false; }
+  }
+  function aceitarProps() {
+    const lote = {}; let n = 0;
+    PROP.forEach(p => { if (p.ok) { lote[p.k] = p.url; n++; } });
+    if (!n) { toast("No suggestion selected."); return; }
+    if (!guardarLote(lote)) return;
+    PROP.forEach((p, k) => { if (p.ok) PROP.delete(k); });
+    $("autoRes").innerHTML = ""; PROP.forEach(p => $("autoRes").appendChild(cartaProp(p)));
+    atualizarTudo(); infoAuto(); toast(n + " icons saved. Use ⬇ Export icons to keep them in the project.");
+  }
+  function exportarIcones() {
+    const tudo = Object.assign({}, ICONES_FIXOS, ICONES), chaves = Object.keys(tudo);
+    const dados = chaves.filter(k => /^data:/.test(typeof tudo[k] === "string" ? tudo[k] : ""));
+    let incluirDados = true;
+    if (dados.length) { const mb = dados.reduce((s, k) => s + tudo[k].length, 0) / 1048576; incluirDados = confirm(dados.length + " icons are embedded images (about " + mb.toFixed(1) + " MB). Include them in the file?\n\nOK = include (bigger file)\nCancel = only the links"); }
+    const linhas = chaves.filter(k => incluirDados || !/^data:/.test(typeof tudo[k] === "string" ? tudo[k] : "")).map(k => "  " + JSON.stringify(k) + ": " + JSON.stringify(tudo[k]));
+    const txt = "// Ícones do Unibox Roster (gerado pelo botão Export icons). Coloque este arquivo ao lado do roster.html.\nObject.assign(ICONES_FIXOS, {\n" + linhas.join(",\n") + "\n});\n";
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/javascript" })); a.download = "roster-icones.js"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(linhas.length + " icons exported (" + (txt.length / 1024).toFixed(0) + " KB).");
+  }
+  function aplicarListaTexto() {
+    const lote = {}, falhas = []; let n = 0;
+    $("autoLista").value.split("\n").forEach(l => {
+      l = l.trim(); if (!l || l.startsWith("//")) return;
+      const f = l.split("|").map(x => x.trim()); if (f.length < 2) return;
+      const cs = porNome.get(norm(f[0])), url = f[1];
+      if (!cs || !cs.length || !/^(https?:|data:image)/i.test(url)) { falhas.push(f[0]); return; }
+      lote[chaveIco(cs[0], f[2] || "")] = url; n++;
+    });
+    if (n && guardarLote(lote)) atualizarTudo();
+    $("autoImpMsg").textContent = n + " applied" + (falhas.length ? " · not found: " + falhas.slice(0, 8).join(", ") + (falhas.length > 8 ? "…" : "") : "");
+  }
+  $("btnAuto").onclick = () => { $("modalAuto").classList.add("on"); infoAuto(); };
+  $("autoFecha").onclick = () => { if (AUTO) AUTO.parar = true; $("modalAuto").classList.remove("on"); };
+  $("autoEsc").onchange = infoAuto;
+  $("autoGo").onclick = rodarAuto;
+  $("autoStop").onclick = () => { if (AUTO) AUTO.parar = true; };
+  $("autoTodos").onclick = () => { PROP.forEach(p => p.ok = true); $("autoRes").innerHTML = ""; PROP.forEach(p => $("autoRes").appendChild(cartaProp(p))); };
+  $("autoNenhum").onclick = () => { PROP.forEach(p => p.ok = false); $("autoRes").innerHTML = ""; PROP.forEach(p => $("autoRes").appendChild(cartaProp(p))); };
+  $("autoAceitar").onclick = aceitarProps;
+  $("autoExp").onclick = exportarIcones;
+  $("autoImp").onclick = aplicarListaTexto;
+  $("autoFalt").onclick = () => { const l = escopoAuto(); copiar(l.map(c => c.nome + (c.universo ? " | " + c.universo : "")).join("\n"), l.length + " names copied. Paste them in the chat to get image links."); };
+
+  // ligações do editor
+  $("btnEditar").onclick = () => {
+    editMode = !editMode; document.body.classList.toggle("editando", editMode);
+    ultimoIni = -1; ultimoFim = -1; desenhar();
+    toast(editMode ? "Edit mode ON — click the ✏️ on a character." : "Edit mode off.");
+  };
+  $("btArq").onclick = () => $("arqIco").click();
+  $("arqIco").addEventListener("change", () => { const f = $("arqIco").files[0]; if (f) lerArquivo(f); $("arqIco").value = ""; });
+  $("btUrl").onclick = () => { const u = $("urlIco").value.trim(); if (/^(https?:|data:image)/i.test(u)) carregarFonte(u); else toast("Paste a valid image link (https://…)."); };
+  $("urlIco").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("btUrl").click(); } });
+  $("zoomIco").addEventListener("input", () => { if (!ED || !ED.pronta) return; ED.zoom = Math.min(4, Math.max(1, $("zoomIco").value / 100)); pintarCrop(); });
+  $("btSave").onclick = salvarIcone;
+  $("btReset").onclick = () => { if (!ED) return; guardarIco(chaveIco(ED.c, ED.versao), null); fecharEditor(); atualizarTudo(); toast("Default icon restored."); };
+  $("btCancel").onclick = fecharEditor;
+  $("modalIco").addEventListener("click", e => { if (e.target === $("modalIco")) fecharEditor(); });
+  (function () {   // arrastar para posicionar + roda do mouse = zoom
+    const cv = $("cropView"); let pegou = null;
+    cv.addEventListener("pointerdown", e => {
+      if (!ED || !ED.pronta) return; e.preventDefault();
+      pegou = { x: e.clientX, y: e.clientY, tx: ED.tx, ty: ED.ty };
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      cv.classList.add("arrastando");
+    });
+    cv.addEventListener("pointermove", e => {
+      if (!pegou || !ED) return;
+      const V = cv.clientWidth || 230;
+      ED.tx = clampT(pegou.tx + (e.clientX - pegou.x) / V); ED.ty = clampT(pegou.ty + (e.clientY - pegou.y) / V);
+      pintarCrop();
+    });
+    const soltar = () => { pegou = null; cv.classList.remove("arrastando"); };
+    cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar);
+    cv.addEventListener("wheel", e => {
+      if (!ED || !ED.pronta) return; e.preventDefault();
+      ED.zoom = Math.min(4, Math.max(1, ED.zoom * (e.deltaY < 0 ? 1.08 : 0.93)));
+      $("zoomIco").value = Math.round(ED.zoom * 100); pintarCrop();
+    }, { passive: false });
+  })();
+  document.addEventListener("dragover", e => { if (ED) { e.preventDefault(); $("cropView").classList.add("soltando"); } });
+  document.addEventListener("dragleave", e => { if (ED && !e.relatedTarget) $("cropView").classList.remove("soltando"); });
+  document.addEventListener("drop", e => { if (!ED) return; e.preventDefault(); $("cropView").classList.remove("soltando"); aoSoltar(e); });
+  document.addEventListener("paste", e => {
+    if (!ED) return;
+    const dt = e.clipboardData; if (!dt) return;
+    const it = [...(dt.items || [])].find(i => /^image\//.test(i.type));
+    if (it) { const f = it.getAsFile(); if (f) { e.preventDefault(); lerArquivo(f); return; } }
+    const txt = (dt.getData("text/uri-list") || dt.getData("text/plain") || "").trim();
+    if (/^(https?:|data:image)/i.test(txt)) { e.preventDefault(); carregarFonte(txt); }
+  });
 
   // ---------- utilidades ----------
   let tt;
   function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2400); }
-  function copiar(texto) {
-    const ok = () => toast("Link copiado!");
+  function copiar(texto, msg) {
+    const ok = () => toast(msg || "Link copiado!");
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok).catch(fb); else fb();
     function fb() { const t = document.createElement("textarea"); t.value = texto; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); ok(); }
   }
@@ -285,7 +1150,7 @@
     for (let k = -2; k <= 2; k++) {
       const v = L[vi + k], s = document.createElement("div");
       s.className = "slot" + (k === 0 ? " centro" : "") + (v ? "" : " vazio");
-      if (v) { s.appendChild(img(retratoVar(sel, v), iconePadrao(sel.nome, sel.universo))); s.title = v.versao || "Base"; if (k) s.onclick = () => { vi += k; atualizarSelecao(); }; }
+      if (v) { s.appendChild(iconeNo(retratoVar(sel, v), iconePadrao(sel.nome, sel.universo), k === 0)); s.title = v.versao || "Base"; if (k) s.onclick = () => { vi += k; atualizarSelecao(); }; }
       box.appendChild(s);
     }
     $("rotuloVar").textContent = sel ? (sel.lista[vi].versao || (sel.temVar ? "Base" : sel.nome)) : "Pick a character";
@@ -301,6 +1166,7 @@
     const cp = document.createElement("button"); cp.className = "c"; cp.textContent = "Copy"; cp.disabled = !a.link; cp.onclick = () => copiar(a.link);
     const ab = document.createElement("button"); ab.textContent = "Open"; ab.disabled = !a.link; ab.onclick = () => abrir(a.link);
     bt.append(cp, ab);
+    if (a.modelo) { const mb = document.createElement("button"); mb.textContent = "Model"; mb.title = a.modelo; mb.onclick = () => copiar(a.modelo, "Caminho do modelo copiado!"); bt.append(mb); }
     if (a.web) { const w = document.createElement("button"); w.textContent = "Site"; w.onclick = () => window.open(a.web, "_blank", "noopener"); bt.append(w); }
     r.appendChild(bt); return r;
   }
@@ -312,6 +1178,7 @@
     const cab = document.createElement("div"); cab.className = "cab";
     const h = document.createElement("h2"); h.textContent = sel.nome + (v.versao ? " · " + v.versao : ""); cab.appendChild(h);
     if (sel.universo) { const s = document.createElement("span"); s.className = "uni"; s.textContent = sel.universo; cab.appendChild(s); }
+    const eb = document.createElement("button"); eb.className = "btEditIco"; eb.textContent = "✏ Icon"; eb.title = "Edit this icon (upload, paste, link or drag an image)"; eb.onclick = () => abrirEditor(sel, v.versao); cab.appendChild(eb);
     p.appendChild(cab);
     if (sel.alias.length) { const a = document.createElement("div"); a.className = "alias"; a.textContent = "also: " + sel.alias.slice(0, 8).join(", "); p.appendChild(a); }
     v.aps.forEach(a => p.appendChild(linhaJogo(a)));
@@ -329,10 +1196,11 @@
     if (!c) { d.className = "cel vazio"; d.innerHTML = '<div class="nome"></div><div class="av"></div>'; return d; }
     d.className = "cel" + (c === sel ? " sel" : ""); d.title = c.nome + (c.universo ? " — " + c.universo : "");
     const nm = document.createElement("div"); nm.className = "nome"; nm.textContent = c.nome; d.appendChild(nm);
-    const av = document.createElement("div"); av.className = "av"; av.appendChild(img(retrato(c), iconePadrao(c.nome, c.universo))); d.appendChild(av);
+    const av = document.createElement("div"); av.className = "av"; av.appendChild(iconeNo(retrato(c), iconePadrao(c.nome, c.universo))); d.appendChild(av);
     if (c.multi) { const s = document.createElement("span"); s.className = "selo jog"; s.textContent = "▷"; d.appendChild(s); }
     if (c.mod) { const s = document.createElement("span"); s.className = "selo mod"; s.textContent = "🛠"; d.appendChild(s); }
     if (c.temVar) { const s = document.createElement("span"); s.className = "selo var"; s.textContent = "+"; d.appendChild(s); }
+    if (editMode) { const lp = document.createElement("span"); lp.className = "lapis"; lp.textContent = "✏"; lp.title = "Edit icon"; lp.onclick = e => { e.stopPropagation(); abrirEditor(c, ""); }; d.appendChild(lp); }
     d.onclick = () => escolher(c);
     return d;
   }
@@ -389,6 +1257,7 @@
   ["fUni", "fJogo", "fMod"].forEach(id => $(id).addEventListener("change", render));
   $("carrossel").addEventListener("wheel", e => { if (!sel) return; e.preventDefault(); vi += e.deltaY > 0 ? 1 : -1; atualizarSelecao(); }, { passive: false });
   document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && ED) { fecharEditor(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); $("busca").focus(); $("busca").select(); return; }
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     if (e.key === "ArrowRight" && sel) { vi++; atualizarSelecao(); }
@@ -399,5 +1268,6 @@
   pintarCarrossel(); pintarDetalhe(); render();
 })();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
